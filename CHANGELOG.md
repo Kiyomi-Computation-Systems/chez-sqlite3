@@ -10,6 +10,10 @@ All notable changes to chez-sqlite3 are recorded here. The format follows
 
 - **Contributing:** `CONTRIBUTING.md` and `SECURITY.md`, which README.org
   links, and issue and pull-request templates for GitHub.
+- **Akku:** an `.akkuignore`, so that the package, installed with Akku,
+  puts only `src/`'s libraries on a consumer's library path; and
+  `make check-akku`, which installs it as a consumer would and checks
+  what lands.
 
 ## [0.1.1] - 2026-11-22
 

@@ -169,11 +169,17 @@ newest first.
     ([the release](research/release-0.1.1/README.md)). ADR-0022's amendment for a later
     release's link reference and tag is accepted (2026-11-25, "Accept it"). Nothing else is
     planned.
-  - **The contributor files are PR #66,** on `contributing`, by the M3 session, the maintainer's
+  - **The contributor files merged as PR #66,** `32b58ff`, by the M3 session, the maintainer's
     ask of 2026-11-25: CONTRIBUTING.md, SECURITY.md, and pull request and issue templates, as
     the Chez siblings have them; README.org's Contributing and Security sections; and
     `check-help`'s new clause, which reads the `make` commands those files quote. GitHub's
     private vulnerability reporting is on (the maintainer's "Turn it on", 2026-11-25).
+  - **Akku is on `akku`,** by the M3 session, the maintainer's "publish it to Akku" of
+    2026-12-22: an `.akkuignore` listing `site` and `tests`, and `make check-akku`, run on the
+    host. v0.1.1 can't be published: installed from it, Akku would put the site's libraries on
+    a consumer's library path and never finish parsing a test fixture's import. Then 0.1.2,
+    and its publish ([the research](research/akku/README.md)). ADR-0022's amendment of
+    2026-12-22, decision 7 replaced, is accepted (2026-12-22, "Accept it").
   - **The refresh ran:** a program against a bare archive's `src`, with nothing built; the
     changelog reader on link references, with a control that fails by name; and four CI runs'
     memory jobs, `memory-1` at 42 and 44 of its 60 minutes on the last two (Q9).

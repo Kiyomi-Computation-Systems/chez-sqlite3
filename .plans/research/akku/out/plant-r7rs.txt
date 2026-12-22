@@ -1,0 +1,3 @@
+check-akku: installing chez-sqlite3 0.1.1 as a consumer would
+check-akku: chez-sqlite3 installs what is no R6RS library of src/ nor its license: .akku/lib/chez-sqlite3/planted.sls (r7rs-library) .akku/lib/chez-sqlite3/planted.sld (r7rs-library) 
+make: *** [Makefile:318: check-akku] Error 1

@@ -71,6 +71,12 @@
   each other, the latest entry's body and link references, and the clone
   lines to the manifest's version. The maintainer signs and pushes each tag;
   its GitHub Release takes the tag's CHANGELOG entry as its notes (ADR-0022).
+* `make check-akku` runs on the host before each tag, and `akku publish`
+  after its Release, from a fresh clone at the tag, with the release key
+  named to gpg and proved on a scratch file first (ADR-0022, amended).
+  `.akkuignore` lists `tests`: Akku parses every file before it drops a
+  test's, and never finishes one fixture's cyclic `only` import
+  (`.plans/traps.md`).
 * A comment in `src/`, `tests/`, the Makefile, `scripts/` or `packaging/` is
   for a developer reading the code: no milestone, slice, research path, date
   or "the maintainer". A bare `ADR-NNNN` may point to why. It binds every

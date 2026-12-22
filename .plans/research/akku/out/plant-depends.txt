@@ -1,0 +1,2 @@
+check-akku: Akku.manifest names a runtime dependency (chez-srfi), and this check installs none
+make: *** [Makefile:318: check-akku] Error 1

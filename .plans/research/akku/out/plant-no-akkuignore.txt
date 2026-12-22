@@ -1,0 +1,5 @@
+check-akku: installing chez-sqlite3 0.1.1 as a consumer would
+[info] Fetching chez-sqlite3
+[info] Installing chez-sqlite3
+check-akku: akku install ran past 30s and was stopped; a file it scans may never finish parsing (.akkuignore must list it)
+make: *** [Makefile:318: check-akku] Error 1

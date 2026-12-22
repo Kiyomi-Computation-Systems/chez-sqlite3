@@ -98,6 +98,13 @@ request that you couldn't.
   out `.plans/` and `AGENTS.md`. `test-manifest` holds `.gitattributes` to
   exactly those two rules, so leaving out another path is a design change:
   raise it in an issue first.
+- **What Akku installs:** Akku installs the package from that archive, and
+  `.akkuignore` keeps `site/` and `tests/` off a consumer's library path.
+  `make check-akku` installs the package as a consumer would and fails
+  unless `src/`'s libraries and the license are all that land. It needs
+  `akku`, git, and a threaded Chez that finds libsqlite3, so it runs
+  outside the Guix container: run it when you add a directory, or a
+  library outside `src/`.
 
 ## Code
 

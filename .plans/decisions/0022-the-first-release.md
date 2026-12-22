@@ -18,6 +18,8 @@
   Amended 2026-11-25 by the 0.1.1 release's close-out, accepted: a later release's link
   reference and tag
   ([amendment](#amendment-2026-11-25-a-later-release-the-011-releases-close-out)).
+  Amended 2026-12-22 by the Akku task, accepted: decision 7 replaced, Akku from 0.1.2
+  ([amendment](#amendment-2026-12-22-akku-from-012)).
 - **Date:** 2026-11-20
 - **Scope:** chez-sqlite3 M5, the release: the docs, the site, the archive, CI's margin, the
   comments, and v0.1.0 with its Release
@@ -290,3 +292,45 @@ Accepted by the maintainer on 2026-11-25 ("Accept it").
   version. It passes its tag to `live-check.sh` as the second argument, whose default is
   `v0.1.0`. A fault in a tag's tree takes the next patch's tag, with its own entry: `v0.1.2`
   after `v0.1.1`.
+
+## Amendment, 2026-12-22: Akku from 0.1.2
+
+Proposed by the Akku task ([its research](../research/akku/README.md)), from the maintainer's
+words of 2026-12-22, "publish it to Akku" and "we don't want to install the test fixtures or
+site", and their answers, "Host check, release step", "After it's listed" and "Library path
+only".
+Accepted by the maintainer on 2026-12-22 ("Accept it").
+
+- **Decision 7 is replaced: each release from 0.1.2 is published to Akku's index,** after its
+  GitHub Release. v0.1.1 is not. Akku reads `.akkuignore` from the tag's archive, and v0.1.1's
+  has none. Installed from it, Akku would put the docs site's eight `(site …)` libraries on
+  every consumer's library path, and the install never ends: Akku parses every file before it
+  drops a test's, and its import parser never finishes a `check-seam` fixture's import,
+  `#0=(only #0# x)`, an `only` whose import set is the form itself
+  ([the run](../research/akku/out/plant-no-akkuignore.txt)).
+- **`.akkuignore` lists `site` and `tests`,** which keeps both off a consumer's library path.
+  Akku matches each line against every file and directory name in the package, at any depth,
+  and skips every name that starts with a dot, so `.plans` and `.github` need no line.
+  `examples/` holds programs alone, none in a `bin` directory, and Akku installs none of them.
+- **Akku still unpacks the whole archive into each consumer's `.akku/src/chez-sqlite3/`,**
+  `tests/` and `site/` with the rest, as it does every package's; nothing there is on the
+  library path. Decision 6's archive stands ("Library path only").
+- **`make check-akku` installs the package as a consumer would.** It fails unless what lands is
+  R6RS libraries and the license alone, each library a copy of a file of the archive's `src/`,
+  matched by content, and each of those landing; and unless a program imports `(chez-sqlite3)`
+  and queries a database with Akku's library path alone. Its install has a limit, 120 s unless
+  `AKKU_INSTALL_LIMIT` says otherwise, so a hang fails by name. It runs on the host: the
+  container has no `akku` and no git, and CI has no `akku`. It is in neither `make test` nor CI.
+- **Decision 12's steps gain two, and a third once the index lists the version:**
+  - `make check-akku` on the release branch's tree, before the tag;
+  - after the Release, `akku publish` on the host, from a fresh clone of the public repository
+    checked out at the tag, with `make check-akku` run in that clone first. Akku refuses a git
+    worktree, and the clone's https remote is what it records (chez-httparse's
+    `.plans/lessons.md`). It signs with gpg's default key, shows the signer only after its one
+    question, once it has signed, and then uploads the signer's public key with the record.
+    So a `gpg` wrapper first on `PATH` names the release key, the tags' key; a scratch file
+    signed through it first must give a `VALIDSIG` with the release key's fingerprint; then
+    `akku publish` runs with the wrapper, and `gpg --verify` reads its `.sig` back;
+  - once akkuscm.org lists the version, an install from the index in a throwaway project.
+- **The docs name Akku only once the index lists the package,** and an install from it worked,
+  in a PR of their own. README.org on GitHub shows it at once, and the site at the next tag.

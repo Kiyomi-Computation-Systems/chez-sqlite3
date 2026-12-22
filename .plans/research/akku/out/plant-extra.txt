@@ -1,0 +1,3 @@
+check-akku: installing chez-sqlite3 0.1.1 as a consumer would
+check-akku: chez-sqlite3 installs libraries that are no file of src/: plant/extra.sls 
+make: *** [Makefile:318: check-akku] Error 1

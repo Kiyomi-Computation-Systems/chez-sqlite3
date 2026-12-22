@@ -1,0 +1,2 @@
+check-akku: AKKU_INSTALL_LIMIT is '2m'; give a whole number of seconds
+make: *** [Makefile:318: check-akku] Error 1

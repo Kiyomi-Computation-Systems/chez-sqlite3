@@ -1,0 +1,3 @@
+check-akku: installing chez-sqlite3 0.1.1 as a consumer would
+check-akku: chez-sqlite3 does not install these files of src/: src/chez-sqlite3/private/utf8.sls 
+make: *** [Makefile:318: check-akku] Error 1

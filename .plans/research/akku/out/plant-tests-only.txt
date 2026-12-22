@@ -1,0 +1,3 @@
+check-akku: installing chez-sqlite3 0.1.1 as a consumer would
+check-akku: chez-sqlite3 installs the docs site's libraries (site/io.sls site/links.sls site/pages.sls site/render.sls site/serializer.sls site/slug.sls site/template.sls site/transform.sls): .akkuignore must list site
+make: *** [Makefile:318: check-akku] Error 1

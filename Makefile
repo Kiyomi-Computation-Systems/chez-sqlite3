@@ -10,6 +10,10 @@
 CHEZ ?= $(or $(if $(shell command -v scheme 2>/dev/null),scheme),$(if $(shell command -v chez 2>/dev/null),chez),scheme)
 export CHEZ
 
+# Akku, for check-akku alone, which runs on the host: the container has no
+# akku and no git.
+AKKU ?= akku
+
 # The make target to name in a missing-tool hint (scripts/require-tools):
 # what the user typed, $(MAKECMDGOALS), or, when that is empty, the
 # recipe's own target, $@. Recursively expanded (=, not :=), so each
@@ -169,7 +173,7 @@ MEMORY_LOGS := build/memory
 
 # One physical line: check-help reads it with awk, and fails if it ends in
 # a backslash.
-.PHONY: help check-help check-guix check-guix-inside deps build dev check-dev check-pins test check-suites check-seam check-floors check-ci check-memory-shards check-nothreads check-test-fails check-variadic test-memory check-memory-gate site-deps site check-site check-site-deps clean check-clean
+.PHONY: help check-help check-guix check-guix-inside deps build dev check-dev check-pins test check-suites check-seam check-floors check-ci check-memory-shards check-nothreads check-test-fails check-variadic test-memory check-memory-gate site-deps site check-site check-site-deps check-akku clean check-clean
 
 .DEFAULT_GOAL := help
 
@@ -302,6 +306,16 @@ dev: deps build ## Start a REPL with the suites' library path, after make build;
 check-dev: ## Fail unless make dev runs build, then a REPL with the suites' libraries; a refused libsqlite3 must stop it
 	@scripts/require-tools "$(GOAL)" $(TIMEOUT) $(CHEZ)
 	@MAKE='$(MAKE)' TIMEOUT='$(TIMEOUT)' sh tests/check-dev.sh
+
+# Akku installs the package from its archive, and .akkuignore keeps the docs
+# site's and the tests' libraries off a consumer's library path. This
+# installs the archive of the tracked tree as a consumer would, and fails
+# unless src/'s libraries and the license are all that land and a program
+# queries a database through them (tests/check-akku.sh). It needs git and
+# akku, which the container does not have: run it on the host. `make test`
+# does not run it, and neither does CI (ADR-0022).
+check-akku: ## Install the package with Akku as a consumer would; fail unless src/'s libraries and the license are all that land (host)
+	@AKKU="$(AKKU)" CHEZ="$(CHEZ)" sh tests/check-akku.sh
 
 # Three places name the chez-srfi commit, and nothing else keeps them equal:
 # Akku.lock (what a consumer installs), the gitlink the superproject records
