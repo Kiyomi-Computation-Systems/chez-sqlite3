@@ -15,9 +15,10 @@
 # After `akku install`:
 #
 #   1. what the package installs, by the consumer's .akku/list, must be
-#      R6RS libraries and its license alone: each library a copy of a .sls
-#      file under the archive's src/, and each of those landing. Any other
-#      kind of entry fails, an R7RS library or a program among them. The
+#      R6RS libraries and its legal notices alone (LICENSE, and any file
+#      Akku takes for one): each library a copy of a .sls file under the
+#      archive's src/, and each of those landing. Any other kind of entry
+#      fails, an R7RS library or a program among them. The
 #      docs site's (site ...) libraries, and the test fixtures, several of
 #      which are libraries named (chez-sqlite3 private ...), would land on
 #      every consumer's library path; .akkuignore keeps them out. The
@@ -42,8 +43,9 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 fail() { echo "check-akku: $*" >&2; exit 1; }
 
 case $limit in
-  ''|*[!0-9]*) fail "AKKU_INSTALL_LIMIT is '$limit'; give a whole number of seconds" ;;
+  ''|*[!0-9]*|0*) fail "AKKU_INSTALL_LIMIT is '$limit'; give a whole number of seconds, from 1" ;;
 esac
+[ "${#limit}" -le 5 ] || fail "AKKU_INSTALL_LIMIT is '$limit'; give at most 99999 seconds"
 
 for tool in git tar "$AKKU" "$CHEZ"; do
   command -v "$tool" >/dev/null 2>&1 ||
@@ -64,7 +66,9 @@ AKKU=$(absolute "$AKKU")
 CHEZ=$(absolute "$CHEZ")
 
 # Whatever is still running at exit is stopped: the install and its
-# watchdog, when an interrupt or a failure ends the check during them.
+# watchdog, when an interrupt, a hangup, a quit or a failure ends the
+# check during them. Untrapped, those signals would end the check without
+# its exit trap.
 akku=
 watchdog=
 work=$(mktemp -d)
@@ -74,7 +78,9 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
+trap 'exit 129' HUP
 trap 'exit 130' INT
+trap 'exit 131' QUIT
 trap 'exit 143' TERM
 
 # The package's name and version on one line, then one runtime dependency
@@ -136,12 +142,13 @@ cat > Akku.lock <<EOF
 (projects ((name "$package") (location (directory "$work/pkg/$package"))))
 EOF
 echo "check-akku: installing $package $version as a consumer would"
-# Akku parses every file it scans before it drops a test's, and its parser
-# never finishes an import whose `only` names the import set itself, as
-# one fixture's does. So the install has a limit, and passing it fails.
+# Akku parses every Scheme source it scans before it drops a test's, and
+# its parser never finishes an import whose `only` names the import set
+# itself, as one fixture's does. So the install has a limit, and passing
+# it fails.
 # The watchdog marks the limit before it stops the install, so the mark is
 # there by the time the install's wait returns; it is stopped once the
-# install ends, so it never signals a reused process ID.
+# install ends, so it doesn't go on polling a process ID already reaped.
 "$AKKU" install > install.log 2>&1 &
 akku=$!
 ( i=0
@@ -164,7 +171,7 @@ if [ "$status" -ne 0 ]; then
   fail "akku install failed"
 fi
 
-# 1. The package installs R6RS libraries and its license alone. Each
+# 1. The package installs R6RS libraries and its legal notices alone. Each
 # library that lands is a copy of a file under the archive's src/, and each
 # file there lands. Akku names a file by its library and by the Schemes it
 # suits (connection.chezscheme.sls, and chez-sqlite3/main.sls beside
@@ -172,7 +179,7 @@ fi
 awk -F '\t' -v p="$package" '$2 == p && $3 != "r6rs-library" && $3 != "legal-notice-file" { print $1 " (" $3 ")" }' \
   .akku/list > other.txt
 [ ! -s other.txt ] ||
-  fail "$package installs what is no R6RS library of src/ nor its license: $(tr '\n' ' ' < other.txt)"
+  fail "$package installs what is no R6RS library of src/ nor a legal notice: $(tr '\n' ' ' < other.txt)"
 awk -F '\t' -v p="$package" '$2 == p && $3 == "r6rs-library" { print $1 }' .akku/list |
   LC_ALL=C sort > installed.txt
 site=$(awk '/^\.akku\/lib\/site\// { sub("^\\.akku/lib/", ""); printf "%s%s", sep, $0; sep = " " }' installed.txt)
@@ -211,4 +218,4 @@ out=$(env -u CHEZSCHEMELIBDIRS -u CHEZSCHEMELIBEXTS -u R6RS_PATH -u R7RS_PATH \
 [ "$out" = '#("akku" 2)' ] ||
   fail "consumer.sps printed '$out', not '#(\"akku\" 2)'"
 
-echo "check-akku: no records in the archive, src/'s $(wc -l < sources.txt | tr -d ' ') libraries and the license installed and nothing else, and a consumer queried a database"
+echo "check-akku: no records in the archive, src/'s $(wc -l < sources.txt | tr -d ' ') libraries and its legal notices installed and nothing else, and a consumer queried a database"

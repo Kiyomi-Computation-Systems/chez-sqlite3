@@ -304,19 +304,20 @@ Accepted by the maintainer on 2026-12-22 ("Accept it").
 - **Decision 7 is replaced: each release from 0.1.2 is published to Akku's index,** after its
   GitHub Release. v0.1.1 is not. Akku reads `.akkuignore` from the tag's archive, and v0.1.1's
   has none. Installed from it, Akku would put the docs site's eight `(site …)` libraries on
-  every consumer's library path, and the install never ends: Akku parses every file before it
-  drops a test's, and its import parser never finishes a `check-seam` fixture's import,
+  every consumer's library path, and the install never ends: Akku parses every Scheme source
+  before it drops a test's, and its import parser never finishes a `check-seam` fixture's import,
   `#0=(only #0# x)`, an `only` whose import set is the form itself
   ([the run](../research/akku/out/plant-no-akkuignore.txt)).
 - **`.akkuignore` lists `site` and `tests`,** which keeps both off a consumer's library path.
   Akku matches each line against every file and directory name in the package, at any depth,
   and skips every name that starts with a dot, so `.plans` and `.github` need no line.
-  `examples/` holds programs alone, none in a `bin` directory, and Akku installs none of them.
+  `examples/` holds programs alone, none in a `bin`, `programs` or `demos` directory, and Akku
+  installs none of them.
 - **Akku still unpacks the whole archive into each consumer's `.akku/src/chez-sqlite3/`,**
   `tests/` and `site/` with the rest, as it does every package's; nothing there is on the
   library path. Decision 6's archive stands ("Library path only").
 - **`make check-akku` installs the package as a consumer would.** It fails unless what lands is
-  R6RS libraries and the license alone, each library a copy of a file of the archive's `src/`,
+  R6RS libraries and legal notices alone, each library a copy of a file of the archive's `src/`,
   matched by content, and each of those landing; and unless a program imports `(chez-sqlite3)`
   and queries a database with Akku's library path alone. Its install has a limit, 120 s unless
   `AKKU_INSTALL_LIMIT` says otherwise, so a hang fails by name. It runs on the host: the
@@ -327,9 +328,12 @@ Accepted by the maintainer on 2026-12-22 ("Accept it").
     checked out at the tag, with `make check-akku` run in that clone first. Akku refuses a git
     worktree, and the clone's https remote is what it records (chez-httparse's
     `.plans/lessons.md`). It signs with gpg's default key, shows the signer only after its one
-    question, once it has signed, and then uploads the signer's public key with the record.
-    So a `gpg` wrapper first on `PATH` names the release key, the tags' key; a scratch file
-    signed through it first must give a `VALIDSIG` with the release key's fingerprint; then
+    question, once it has signed, and then uploads every signer's public key with the record.
+    gpg signs once for each local user: a `local-user` in `gpg.conf` adds to the wrapper's,
+    where a `default-key` is overridden. So a `gpg` wrapper first on `PATH` names the release
+    key, the tags' key; a scratch file signed through it as akku runs gpg, by `sh -c`, must give
+    exactly one `VALIDSIG`, the release key's fingerprint. In the clone, `git tag -v` reads the
+    tag's signature, and the record's revision must be the commit the release recorded. Then
     `akku publish` runs with the wrapper, and `gpg --verify` reads its `.sig` back;
   - once akkuscm.org lists the version, an install from the index in a throwaway project.
 - **The docs name Akku only once the index lists the package,** and an install from it worked,

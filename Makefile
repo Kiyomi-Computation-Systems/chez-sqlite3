@@ -310,11 +310,11 @@ check-dev: ## Fail unless make dev runs build, then a REPL with the suites' libr
 # Akku installs the package from its archive, and .akkuignore keeps the docs
 # site's and the tests' libraries off a consumer's library path. This
 # installs the archive of the tracked tree as a consumer would, and fails
-# unless src/'s libraries and the license are all that land and a program
+# unless src/'s libraries and its legal notices are all that land and a program
 # queries a database through them (tests/check-akku.sh). It needs git and
 # akku, which the container does not have: run it on the host. `make test`
 # does not run it, and neither does CI (ADR-0022).
-check-akku: ## Install the package with Akku as a consumer would; fail unless src/'s libraries and the license are all that land (host)
+check-akku: ## Install the package with Akku as a consumer would; fail unless src/'s libraries and its legal notices are all that land (host)
 	@AKKU="$(AKKU)" CHEZ="$(CHEZ)" sh tests/check-akku.sh
 
 # Three places name the chez-srfi commit, and nothing else keeps them equal:

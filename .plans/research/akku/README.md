@@ -15,37 +15,49 @@ below are its `akku/lib/*.scm`.
 
 ## What Akku does with a package
 
-- **It parses every file it scans, then drops some.** `find-artifacts*` (`repo-scanner.scm`)
-  skips a name that starts with a dot or ends in `~`; the names `_darcs`, `Akku.lock` and
-  `Akku.manifest`; a symbolic link inside the package; and each name `.akkuignore` lists. A
-  listed name matches a file or a directory of exactly that name at any depth: `read-ignore-file`
-  reads the package root's file, and the scan compares each basename with it. Every other file
-  is parsed.
+- **It parses every Scheme source it scans, then drops some.** `find-artifacts*`
+  (`repo-scanner.scm`) skips a name that starts with a dot or ends in `~`; the names `_darcs`,
+  `Akku.lock` and `Akku.manifest`; a symbolic link inside the package; and each name
+  `.akkuignore` lists. A listed name matches a file or a directory of exactly that name at any
+  depth: `read-ignore-file` reads the package root's file, and the scan compares each basename
+  with it. Every other file whose name is a Scheme source's is parsed: no extension, or `.sls`,
+  `.sps`, `.ss`, `.scm`, `.sld`, `.sch` or `.sc`, with or without a Scheme's infix. The rest
+  are only matched against the names of legal notices.
 - **A dependency's tests go after the scan.** `install-project` (`install.scm`) drops a
   dependency's artifact when `artifact-for-test?` (`file-parser.scm`) holds: a path with a
   `test` or `tests` component, or a path whose part before its first dot ends in `-test`,
-  `-tests` or `/test`, or starts with `test-`, which only a file at the package's root can.
-  That is after every file was parsed.
+  `-tests` or `/test`, or starts with `test-`, as a root file or directory named `test-…` does.
+  That is after every Scheme source was parsed.
 - **Libraries are copied byte for byte.** A library that imports `(chezscheme)` lands as
   `NAME.chezscheme.sls`; a portable one under every Scheme's name for it, here
   `chez-sqlite3.sls` and a symbolic link to it, `chez-sqlite3/main.sls`. All 31 files that
   landed compared equal to their sources with `cmp`.
 - **`.akku/list` names each entry's kind:** `r6rs-library`, `r7rs-library`, `r6rs-program`,
-  `module`, `legal-notice-file`, `included-file` or `generic-file` (`install.scm`). A program
-  lands, in `.akku/bin`, only from a `bin`, `programs` or `demos` directory: with `examples/`
-  not ignored, none of its five did. Besides the libraries, `.akku/list` held Akku's own
-  `akku/metadata.sls` and this package's `LICENSE`, as a legal notice.
+  `module`, `legal-notice-file`, `included-file`, `generic-file`, `artifact` (an R7RS program
+  among them) or `unknown` (`install.scm`, `installed-type`). A program lands, in `.akku/bin`,
+  only from a `bin`, `programs` or `demos` directory (`artifact-for-bin?`): with `examples/`
+  not ignored, none of its five did. A legal notice is a root file whose name starts with
+  `LICENSE`, `COPYING`, `COPYRIGHT`, `AUTHORS`, `CREDITS`, `NOTICE` or `THANKS`, or one under
+  `LICENSES/` (`rx-legal-notice-filename`), and lands in `.akku/notices`, off the library path.
+  Besides the libraries, `.akku/list` held Akku's own `akku/metadata.sls` and this package's
+  `LICENSE`.
 - **The whole archive is unpacked** into the consumer's `.akku/src/chez-sqlite3/`, `tests/` and
-  `site/` with the rest (`fetch.scm`, `extract-tarball`); `.akkuignore` decides only what is
+  `site/` with the rest, its regular files only, so not the ten symbolic links under
+  `tests/fixtures` (`fetch.scm`, `extract-tarball`); `.akkuignore` decides only what is
   installed from there. The review of the first commit found it, from a cached archive.
 - **`akku publish`** (`publish.scm`) writes the package record: `Akku.manifest`'s fields and a
   lock naming the https remote, the tag `v` plus the version, and the tag's commit. It shows the
   record and asks "Submit the files shown above? (y/N)". Then, with no further question, it
-  signs the record with `gpg --sign --detach --no-armor`, verifies the signature, exports the
-  signer's key with `export-minimal`, shows it with `gpg --show-keys`, and uploads the key, the
-  signature and the record to the archive's `packages/`. So the signer shows only once the
-  upload can't be stopped. gpg signs with its default key, and on this host that is the
-  maintainer's personal key (chez-httparse's `.plans/lessons.md`). It refuses a directory whose
+  signs the record with `gpg --sign --detach --no-armor`, run by `/bin/sh -c` with `PATH`,
+  verifies the signature, exports the key of every `VALIDSIG` line with `export-minimal`, shows
+  them with `gpg --show-keys`, and uploads the keys, the signature and the record to the
+  archive's `packages/`. So the signers show only once the upload can't be stopped. gpg signs
+  with its default key, and on this host that is the maintainer's personal key (chez-httparse's
+  `.plans/lessons.md`); and it signs once for each local user, so a `local-user` line in
+  `gpg.conf` adds a signer to a wrapper's `--local-user`, where a `default-key` line is
+  overridden. In a scratch keyring with two test keys, a `local-user` line naming one and the
+  wrapper's flag naming the other gave two `VALIDSIG` lines, one per key; with `default-key`
+  instead, one, the flag's. It refuses a directory whose
   `.git` isn't a directory, so a git worktree, and a remote that isn't https, git or a GitHub or
   GitLab ssh URL ("Unrecognized remote"), so a clone of a local checkout.
 
@@ -96,9 +108,10 @@ archive of the tracked tree into a throwaway consumer, then fails unless:
    path `.akku/bin/activate` sets: `CHEZSCHEMELIBDIRS`, `CHEZSCHEMELIBEXTS`, `R6RS_PATH` and
    `R7RS_PATH` are cleared first, since activate builds its path from the last two.
 
-Its install has a limit, `AKKU_INSTALL_LIMIT`, 120 s by default, a whole number of seconds; it
-fails if `Akku.manifest` names a runtime dependency, since it installs none. On a `TERM` or an
-`INT`, it stops the install and its watchdog. The passing run took 1 s.
+Its install has a limit, `AKKU_INSTALL_LIMIT`, 120 s by default, a whole number of seconds from
+1 to 99999; it fails if `Akku.manifest` names a runtime dependency, since it installs none. On a
+`HUP`, an `INT`, a `QUIT` or a `TERM`, it stops the install and its watchdog. The passing run
+took 1 s. Each run's output is recorded with Akku's colour codes taken out.
 
 Each clause watched failing, one plant at a time, each on the tree with `site` and `tests`
 listed but the one it changes:
@@ -112,11 +125,13 @@ listed but the one it changes:
 | `/.plans export-ignore` removed | "the package would ship .plans" | [out/plant-records.txt](out/plant-records.txt) |
 | `CHEZ_SQLITE3_LIBRARY` a missing file | "consumer.sps failed with Akku's library path", the loader's refusal | [out/plant-consumer.txt](out/plant-consumer.txt) |
 | `depends` on chez-srfi | "Akku.manifest names a runtime dependency (chez-srfi)" | [out/plant-depends.txt](out/plant-depends.txt) |
-| `docs/planted.sld`, an R7RS library | "installs what is no R6RS library of src/ nor its license: …planted.sld (r7rs-library)" | [out/plant-r7rs.txt](out/plant-r7rs.txt) |
+| `docs/planted.sld`, an R7RS library | "installs what is no R6RS library of src/ nor a legal notice: …planted.sld (r7rs-library)" | [out/plant-r7rs.txt](out/plant-r7rs.txt) |
 | `examples/bin/sqlite-tool.sps`, a program | "…: .akku/bin/sqlite-tool.sps (r6rs-program)" | [out/plant-bin.txt](out/plant-bin.txt) |
 | `(plant-undeclared)` imported, found by `R6RS_PATH` | "library (plant-undeclared) not found" | [out/plant-r6rs-path.txt](out/plant-r6rs-path.txt) |
-| `AKKU_INSTALL_LIMIT=2m` | "AKKU_INSTALL_LIMIT is '2m'; give a whole number of seconds" | [out/plant-limit-word.txt](out/plant-limit-word.txt) |
-| None | "src/'s 30 libraries and the license installed and nothing else" | [out/pass.txt](out/pass.txt) |
+| `AKKU_INSTALL_LIMIT=2m` | "AKKU_INSTALL_LIMIT is '2m'; give a whole number of seconds, from 1" | [out/plant-limit-word.txt](out/plant-limit-word.txt) |
+| `AKKU_INSTALL_LIMIT=0` | the same | [out/plant-limit-zero.txt](out/plant-limit-zero.txt) |
+| `AKKU_INSTALL_LIMIT=99999999999999999999` | "give at most 99999 seconds" | [out/plant-limit-long.txt](out/plant-limit-long.txt) |
+| None | "src/'s 30 libraries and its legal notices installed and nothing else" | [out/pass.txt](out/pass.txt) |
 
 The review of the first commit found the R7RS, program and `R6RS_PATH` plants passing; each
 passed that commit's check here too ([out/plant-r7rs-before.txt](out/plant-r7rs-before.txt),
@@ -131,18 +146,28 @@ session of its own with `SIGINT` at its default, as a terminal's foreground job 
 - this check, sent `TERM` to its script, and in another run `INT` as a group: 4 s later
   nothing of either group was left.
 
+The second review found `HUP` and `QUIT` untrapped. Under dash, Ubuntu's `sh`, put first on
+`PATH` as `sh`:
+
+- the first fix's check, sent `HUP` to its script: 4 s later its `akku` was still running, at
+  129% CPU, with the watchdog, and its work directory was left in `/tmp`;
+- this check, sent `HUP` to its script, and in another run `QUIT` as a group: 4 s later
+  nothing of either group was left, and no work directory.
+
 ## Publishing 0.1.2
 
 After 0.1.2's GitHub Release, each step asked for first:
 
 1. `git clone https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git`, checked out at
-   `v0.1.2`, and `make check-akku` there.
+   `v0.1.2`; `git tag -v v0.1.2` there, the release key's signature; and `make check-akku`.
 2. A `gpg` wrapper first on `PATH` that adds `--local-user` with the release key, the key of the
-   tags. Through it, the command akku runs, `gpg --sign --detach --no-armor`, signs a scratch
-   file, and `gpg --status-fd 1 --verify` of that must give a `VALIDSIG` naming the release
-   key's fingerprint. Only then the next step.
-3. `akku publish` in the clone, with the wrapper on `PATH`; its record read before answering
-   its question.
+   tags. Through it, as akku runs it, `sh -c 'gpg --sign --detach --no-armor "$F"'` signs a
+   scratch file, and `gpg --status-fd 1 --verify` of that must give exactly one `VALIDSIG`
+   line, whose last field, the primary key's fingerprint, is the release key's. Only then the
+   next step.
+3. `akku publish` in the clone, with the wrapper on `PATH`. Before answering its question, its
+   record is read: the `(revision …)` must be the commit 0.1.2's close-out records for the tag,
+   and the `(tag …)` `v0.1.2`.
 4. `gpg --verify` of the `.sig` against the record: the release key, by fingerprint.
 5. Once akkuscm.org lists chez-sqlite3 0.1.2, `akku install` from the index in a throwaway
    project, and the program of `check-akku`'s clause 2 run there.
