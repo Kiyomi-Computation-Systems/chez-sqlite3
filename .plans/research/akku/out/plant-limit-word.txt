@@ -1,2 +1,2 @@
-check-akku: AKKU_INSTALL_LIMIT is '2m'; give a whole number of seconds
+check-akku: AKKU_INSTALL_LIMIT is '2m'; give a whole number of seconds, from 1
 make: *** [Makefile:318: check-akku] Error 1
