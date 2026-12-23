@@ -1,0 +1,32 @@
+$ cat gpg    # the wrapper, first on PATH
+#!/bin/sh
+exec /usr/bin/gpg --local-user CC2923E50902E936049B696B9EBA259B8EAC5130 "$@"
+
+$ sh -c 'gpg --sign --detach --no-armor "$AKKU_FN"'    # a scratch file, as akku signs
+$ gpg --status-fd 1 --verify "$AKKU_FN.sig" "$AKKU_FN" | grep -E "NEWSIG|GOODSIG|VALIDSIG"
+[GNUPG:] NEWSIG
+[GNUPG:] GOODSIG 9EBA259B8EAC5130
+[GNUPG:] VALIDSIG CC2923E50902E936049B696B9EBA259B8EAC5130 … CC2923E50902E936049B696B9EBA259B8EAC5130
+VALIDSIG lines: 1
+
+# again, just before akku publish
+[GNUPG:] NEWSIG
+[GNUPG:] GOODSIG 9EBA259B8EAC5130
+[GNUPG:] VALIDSIG CC2923E50902E936049B696B9EBA259B8EAC5130 … CC2923E50902E936049B696B9EBA259B8EAC5130
+VALIDSIG lines: 1
+
+# the control: the same signing without the wrapper
+gpg: signing failed: Inappropriate ioctl for device
+# gpg chose its default secret key, the first in the keyring, not the release key, and
+# could not ask for that key's passphrase. Through the wrapper, the release key
+# signed with no prompt.
+
+$ gpg --export --no-armor --export-options export-minimal,no-export-attributes CC2923E5… > preview.key
+$ gpg --show-keys preview.key
+pub   ed25519 2026-08-22 [SC] [expires: 2031-08-21]
+      CC2923E50902E936049B696B9EBA259B8EAC5130
+uid                      Kiyomi Computation Systems LLC (software releases) <releases@kiyomicomputation.systems>
+
+# after the publish:
+$ cmp preview.key chez-sqlite3_0.1.2.akku.key
+# (no output: byte-equal)

@@ -1,0 +1,7 @@
+# The pages served at the site, fetched again, against step 4's v0.1.2 render
+index.html: byte-equal
+examples.html: byte-equal
+finding-sqlite.html: byte-equal
+libraries.html: byte-equal
+reference.html: byte-equal
+style.css: byte-equal

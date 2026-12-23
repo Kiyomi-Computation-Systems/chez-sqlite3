@@ -1,0 +1,17 @@
+# In the clone of README.org's line, with the host's Chez 10.4.0. app.sps is the quick
+# start's first program, taken from the clone's docs/quickstart.md.
+$ scheme --libdirs chez-sqlite3/src --program app.sps
+(#("bird" 2) #("cat" 4))
+# stderr: 0 bytes
+$ cd chez-sqlite3 && scheme --libdirs src --program examples/basics.sps
+new id: 1
+all: (#(1 "Dune" 1965) #(2 "Neuromancer" 1984) #(3 "Untitled" #<sql-null-type>))
+one: #("Neuromancer")
+none: #f
+null?: #t
+cover: #(#vu8(137 80 78 71))
+updated: 2
+deleted: 1
+upsert: (#(1 "Dune Messiah" 1969))
+# stderr: 0 bytes
+# against docs/examples.md's first text block: byte-equal

@@ -1,0 +1,13 @@
+# akku-publish.sh with the right reference record, and a gpg that refuses first on PATH:
+# the script must answer y, and akku stop at its signing, before any upload
+$ OUT=… WRAP=gpgfail sh akku-publish.sh
+answered y; akku exited 1
+# akku's output, its backtrace cut:
+Submit the files shown above? (y/N) [info] Signing chez-sqlite3_0.1.2.akku ...
+gpgfail: refusing
+lib/publish.scm:95:2: ERROR:
+  1. &external-error
+  2. &origin: run
+  3. &message: "Shell command returned error"
+  4. &irritants: ("gpg --sign --detach --no-armor \"$AKKU_FN\"" 1 #f)
+# lines naming an upload ("Submitting"): 0

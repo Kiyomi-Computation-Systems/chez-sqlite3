@@ -1,0 +1,20 @@
+# The publish's clone, read again after the publish: made by
+# git clone https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git, then
+# git checkout v0.1.2. Before the publish its status was empty.
+$ git remote -v
+origin	https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git (fetch)
+origin	https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git (push)
+$ git tag -l
+v0.1.0
+v0.1.1
+v0.1.2
+$ git rev-parse HEAD v0.1.2^{}
+72c6ca8eaf25a58ee72c9733d37e33a403d31b43
+72c6ca8eaf25a58ee72c9733d37e33a403d31b43
+$ git verify-tag --raw v0.1.2 2>&1 | grep -E "GOODSIG|VALIDSIG"
+[GNUPG:] GOODSIG 9EBA259B8EAC5130
+[GNUPG:] VALIDSIG CC2923E50902E936049B696B9EBA259B8EAC5130 … CC2923E50902E936049B696B9EBA259B8EAC5130
+$ git status --short --ignored    # the three files akku publish wrote
+?? chez-sqlite3_0.1.2.akku
+?? chez-sqlite3_0.1.2.akku.key
+?? chez-sqlite3_0.1.2.akku.sig
