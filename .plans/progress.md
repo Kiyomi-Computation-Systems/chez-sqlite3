@@ -160,15 +160,15 @@ newest first.
     read-only by the M3 session, and squash-merged with CI passing in every job. The maintainer
     accepted its amendment, ADR-0022's decision 2 with five pages (2026-11-21, "Accept it"). The
     quick start's clone note settles the open item on git's "is not a commit!". The next tag
-    carries `examples/`; nothing else is planned.
+    carries `examples/`; nothing else was planned then.
   - **0.1.1 is released** (2026-11-22), the maintainer's "Release 0.1.1", after their Pages run
     from `main` stopped at the environment's gate, as it was set to. PR #64, `960d9f0`, by the M3
     session, squash-merged with CI passing in every job; the M4 session was offline, so it had no
     read-only check. `v0.1.1` is the signed tag `a0f55a4` on `960d9f0`. Its site is deployed with
     the examples page, and its GitHub Release is published, the release's ten steps each passing
     ([the release](research/release-0.1.1/README.md)). ADR-0022's amendment for a later
-    release's link reference and tag is accepted (2026-11-25, "Accept it"). Nothing else is
-    planned.
+    release's link reference and tag is accepted (2026-11-25, "Accept it"). Nothing else was
+    planned then.
   - **The contributor files merged as PR #66,** `32b58ff`, by the M3 session, the maintainer's
     ask of 2026-11-25: CONTRIBUTING.md, SECURITY.md, and pull request and issue templates, as
     the Chez siblings have them; README.org's Contributing and Security sections; and
@@ -397,15 +397,25 @@ newest first.
   the publish answering yes only to that record, byte for byte, which was watched answering no
   to a wrong one. The upload's signature verifies by the release key alone, and its key file
   holds that key alone. The host's default secret key is another key, so a bare
-  `akku publish` would have signed with it and uploaded it.
+  `akku publish` would have tried it, and akku uploads every signer's key.
+- **Out of the plan's order:** the clone, its `check-akku`, the signer's proof, the dry run and
+  the script's watched runs came before the Release, while the tag's CI ran, where the plan
+  puts every step after it. None could upload. The upload came after both, at 03:58:47 UTC.
 - **The listing check:** a daily routine, first in the Default cloud environment, whose network
   refuses akkuscm.org, then, by the maintainer's "Move it to the bridge now", on the release's
   host, where it answered "not yet" (Open).
+- **The lead's review of this close-out,** one Opus reviewer, read-only, found no blocker or
+  major. Its five minors are fixed here: the publish's script and its two watched runs, and
+  the clone's remote, tags and signature, are committed; the publish's order is recorded; the
+  Mac's differences from 0.1.1 are timings and counts, not counts alone; and the steps ran on
+  2026-12-23 in UTC. Its nits are taken: the signing configuration's source, the control's
+  wording, and outputs for the live pages, the Release page's archive and the first program.
 - **Subagents:**
 
   | Agent | Model | Tokens | Tool calls | Time |
   |---|---|---|---|---|
   | Reviewer of `dbefac8` | Opus | 201k | 57 | 13 min |
+  | Reviewer of `4041867` | Opus | 175k | 69 | 11 min |
 
 ### 2026-12-22 — Akku (PR #67)
 

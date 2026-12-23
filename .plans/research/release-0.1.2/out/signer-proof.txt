@@ -21,8 +21,12 @@ gpg: signing failed: Inappropriate ioctl for device
 # could not ask for that key's passphrase. Through the wrapper, the release key
 # signed with no prompt.
 
-$ gpg --export --export-options export-minimal,no-export-attributes CC2923E5… | gpg --show-keys
+$ gpg --export --no-armor --export-options export-minimal,no-export-attributes CC2923E5… > preview.key
+$ gpg --show-keys preview.key
 pub   ed25519 2026-08-22 [SC] [expires: 2031-08-21]
       CC2923E50902E936049B696B9EBA259B8EAC5130
 uid                      Kiyomi Computation Systems LLC (software releases) <releases@kiyomicomputation.systems>
 
+# after the publish:
+$ cmp preview.key chez-sqlite3_0.1.2.akku.key
+# (no output: byte-equal)

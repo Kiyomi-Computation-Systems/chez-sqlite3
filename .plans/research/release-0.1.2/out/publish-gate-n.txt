@@ -1,0 +1,12 @@
+# akku-publish.sh with a wrong reference record (its revision zeroed), and a gpg that refuses
+# first on PATH: the script must answer n, and akku sign and upload nothing
+$ OUT=… REF=wrong-record.akku WRAP=gpgfail sh akku-publish.sh
+answered n; akku exited 1
+# akku's output, its backtrace cut:
+Submit the files shown above? (y/N)
+lib/publish.scm:170:8: In procedure submit:
+ERROR:
+  1. &external-error
+  2. &origin: submit
+  3. &message: "User did not answer yes."
+  4. &irritants: ()
