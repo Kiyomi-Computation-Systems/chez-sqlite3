@@ -172,3 +172,8 @@ After 0.1.2's GitHub Release, each step asked for first:
 5. Once akkuscm.org lists chez-sqlite3 0.1.2, `akku install` from the index in a throwaway
    project, and the program of `check-akku`'s clause 2 run there.
 6. Then the docs' Akku lines, in a PR of their own.
+
+Steps 1 to 4 ran on 2026-12-23, and akkuscm.org queued the upload at 03:58 UTC
+([the release](../release-0.1.2/README.md), The Akku publish). The default secret key on the
+release's host is another key, not the release key, so the wrapper is what named the signer.
+Steps 5 and 6 wait for the listing, which a daily routine checks.

@@ -1,0 +1,9 @@
+live-check: links: not a file at v0.1.3: blob/v0.1.2/examples/basics.sps
+live-check: links: not a file at v0.1.3: blob/v0.1.2/examples/file-database.sps
+live-check: links: not a file at v0.1.3: blob/v0.1.2/examples/json.sps
+live-check: links: not a file at v0.1.3: blob/v0.1.2/examples/prepared.sps
+live-check: links: not a file at v0.1.3: blob/v0.1.2/examples/transactions.sps
+live-check: links: not a file at v0.1.3: blob/v0.1.2/README.org
+live-check: links: no link names a repository file at blob/v0.1.3/
+live-check: clone: this git clone is not --branch v0.1.3:
+  git clone --branch v0.1.2 https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git

@@ -1,0 +1,8 @@
+$ git log --oneline -1
+72c6ca8 release: chez-sqlite3 0.1.2 (#68)
+$ akku version
+1.2.0
+$ make check-akku
+check-akku: installing chez-sqlite3 0.1.2 as a consumer would
+check-akku: no records in the archive, src/'s 30 libraries and its legal notices installed and nothing else, and a consumer queried a database
+exit 0

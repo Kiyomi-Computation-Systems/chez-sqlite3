@@ -1,0 +1,36 @@
+[info] Writing chez-sqlite3_0.1.2.akku ...
+#!r6rs
+;; Submit-To: https://akkuscm.org/packages/
+(package
+  (name "chez-sqlite3")
+  (versions
+    ((version "0.1.2")
+     (synopsis "SQLite bindings for Chez Scheme")
+     (authors "Kiyomi Computation Systems LLC")
+     (homepage
+       "https://github.com/Kiyomi-Computation-Systems/chez-sqlite3")
+     (license "BSD-3-Clause")
+     (lock (location
+             (git "https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git"))
+           (tag "v0.1.2")
+           (revision
+             "72c6ca8eaf25a58ee72c9733d37e33a403d31b43"))
+     (depends)
+     (depends/dev
+       ("chez-srfi" "^0.0.0-akku.181.7879b52")
+       ("chez-cmark-gfm" "^2.0.0"))
+     (conflicts))))
+
+Submit the files shown above? (y/N) [info] Signing chez-sqlite3_0.1.2.akku ...
+gpg: Signature made Tue 22 Dec 2026 10:58:47 PM EST
+gpg:                using EDDSA key CC2923E50902E936049B696B9EBA259B8EAC5130
+gpg: Good signature from "Kiyomi Computation Systems LLC (software releases) <releases@kiyomicomputation.systems>" [ultimate]
+[info] Attaching public key:
+pub   ed25519 2026-08-22 [SC] [expires: 2031-08-21]
+      CC2923E50902E936049B696B9EBA259B8EAC5130
+uid                      Kiyomi Computation Systems LLC (software releases) <releases@kiyomicomputation.systems>
+
+[info] Submitting to https://akkuscm.org/ ...
+Queued chez-sqlite3_0.1.2.akku.key
+Queued chez-sqlite3_0.1.2.akku.sig
+Queued chez-sqlite3_0.1.2.akku

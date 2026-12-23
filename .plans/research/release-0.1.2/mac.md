@@ -79,3 +79,14 @@ Send `rel012-mac.tgz`. A step that fails is a result too: carry on to the next o
   and nothing else, and a consumer queried a database", as on Linux. ADR-0022's gate for the
   tag is the host's run, already done; a failure on the Mac is the check's, on a Mac's
   `/bin/sh` and BSD tools, and goes to the ledger as Open rather than holding the tag.
+
+## What it gave
+
+On `fa1dc29`, PR #68's head, macOS 26.7.1, 2026-12-22 ([outputs](out/mac/)); `head.txt` names
+the head.
+
+`make test` ran 93 and passed 93 with Apple's library and with Homebrew's. `test-docs` gave 191 on
+each, and the P4 lines named 3.51.0 and 3.54.1. Apple's run named the same 140 rows unavailable
+as 0.1.1's, line for line; Homebrew's named none. `test-manifest` passed on both, 107. Each run
+reached its suites, so `check-help` passed on the Mac's BSD grep. `make check-akku` passed with
+the Mac's akku, its first run on a Mac. The squash's tree is `fa1dc29`'s ([the release](README.md)).
