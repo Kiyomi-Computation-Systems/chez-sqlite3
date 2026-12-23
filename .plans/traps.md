@@ -1061,6 +1061,20 @@ told in chez-curl's `.plans/traps.md`.
   `tests/extension.c`'s `EXT_NAMED` branch, passed the first form and fails the hardened one
   (M5 slice 5's review). (chez-sqlite3)
 
+- **Akku parses every Scheme source of a package before it drops the tests, and an `only`
+  whose import set is itself never finishes.** chez-sqlite3's Akku task, 2026-12-22:
+  `akku install` of the tree, with no `.akkuignore`, ran at full CPU past five minutes with
+  `tests/fixtures/seam/cannot-read-import/chez-sqlite3/private/m4.sls` open, whose import is
+  `#0=(only #0# x)`. Akku 1.2.0's scanner, `find-artifacts` in `lib/repo-scanner.scm`, parses
+  each file it finds whose name is a Scheme source's, and `install-project` in
+  `lib/install.scm` drops a dependency's test files only afterwards. The reader finishes the
+  cycle: `parse-r6rs-import-spec` in `lib/file-parser.scm` parses an `only`'s import set again,
+  here the form itself, without end. A library whose body holds a cyclic datum installed at
+  once; one whose import is that `only` was stopped at 20 s. The first account blamed the
+  reader, and the review of its commit found the parser. A package that ships such a fixture
+  hangs every consumer's install, so `.akkuignore` lists `tests`, and `check-akku`'s install
+  has a limit: a hang fails by name ([the run](research/akku/out/plant-no-akkuignore.txt)).
+
 ## Editing the records
 
 - **A squash merge drops the commits a log cites.** Every PR here is squash-merged and its branch

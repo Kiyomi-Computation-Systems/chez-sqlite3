@@ -169,11 +169,17 @@ newest first.
     ([the release](research/release-0.1.1/README.md)). ADR-0022's amendment for a later
     release's link reference and tag is accepted (2026-11-25, "Accept it"). Nothing else is
     planned.
-  - **The contributor files are PR #66,** on `contributing`, by the M3 session, the maintainer's
+  - **The contributor files merged as PR #66,** `32b58ff`, by the M3 session, the maintainer's
     ask of 2026-11-25: CONTRIBUTING.md, SECURITY.md, and pull request and issue templates, as
     the Chez siblings have them; README.org's Contributing and Security sections; and
     `check-help`'s new clause, which reads the `make` commands those files quote. GitHub's
     private vulnerability reporting is on (the maintainer's "Turn it on", 2026-11-25).
+  - **Akku is PR #67,** on `akku`, by the M3 session, the maintainer's "publish it to Akku" of
+    2026-12-22: an `.akkuignore` listing `site` and `tests`, and `make check-akku`, run on the
+    host. v0.1.1 can't be published: installed from it, Akku would put the site's libraries on
+    a consumer's library path and never finish parsing a test fixture's import. Then 0.1.2,
+    and its publish ([the research](research/akku/README.md)). ADR-0022's amendment of
+    2026-12-22, decision 7 replaced, is accepted (2026-12-22, "Accept it").
   - **The refresh ran:** a program against a bare archive's `src`, with nothing built; the
     changelog reader on link references, with a control that fails by name; and four CI runs'
     memory jobs, `memory-1` at 42 and 44 of its 60 minutes on the last two (Q9).
@@ -321,6 +327,14 @@ newest first.
   - **The release's Mac run** was on `10a9569`, PR #59's head, not on the tagged `21b3e1b`. PR
     #60 changed only text, and the maintainer chose to skip a rerun (2026-11-21). 0.1.1's Mac run
     was on `91c5ccc`, whose tree is its tag's.
+  - **0.1.2 and its Akku publish are next,** each asked for first: the release, then the
+    publish's steps from a fresh clone of the tag ([the research](research/akku/README.md),
+    Publishing 0.1.2), then, once akkuscm.org lists it, an install from the index and the docs'
+    Akku lines in a PR of their own.
+  - **`check-akku` hasn't run on a Mac,** whose `/bin/sh` and BSD tools differ; the next Mac
+    walk with akku runs it. It stops the install by its process ID, which is the install itself
+    only where akku's launcher `exec`s, as Guix's does. Whether Akku's archive applies
+    `export-ignore` is its server's to show: a sibling's cached archive did.
   - **`check-help` reads a quoted `make` command's first target alone,** in a code span on one
     line. A second goal, a span wrapped across lines and a fenced block are read by nothing
     (PR #66's second review). Its `grep -o` hasn't met a Mac's BSD grep yet; the next Mac
@@ -332,6 +346,43 @@ newest first.
     (ADR-0005, amended).
 
 ## Close-outs
+
+### 2026-12-22 — Akku (PR #67)
+
+- **Asked** by the maintainer: "publish it to Akku", then "we don't want to install the test
+  fixtures or site". Their answers: "Host check, release step", "After it's listed", "Library
+  path only", and "Accept it" for ADR-0022's amendment of 2026-12-22, which replaces decision 7.
+- **Found first:** v0.1.1 can't be published. With no `.akkuignore`, an install of its tree
+  never ends, since Akku parses every Scheme source before it drops a test's and never finishes
+  a `check-seam` fixture's cyclic `only` import; and it puts the site's eight libraries on a
+  consumer's library path. 0.1.2 is the first release to publish
+  ([the research](research/akku/README.md)).
+- **Built** by the M3 session, on `akku` from `32b58ff`: `.akkuignore` (`site`, `tests`);
+  `make check-akku` (`tests/check-akku.sh`, from chez-httparse's), on the host, with an
+  install limit and cleanup on every interrupt; the ADR's amendment, global constraints,
+  AGENTS.md, traps.md, CONTRIBUTING.md and CHANGELOG.md's `[Unreleased]`.
+- **Watched failing:** each of the check's clauses, fourteen plants in all, each naming its own
+  cause; `HUP`, `INT`, `QUIT` and `TERM` each left the install running under one version of the
+  check and stopped it under this one. `make check-akku` passes with akku 1.2.0, and `make test`
+  93 of 93.
+- **Reviewed:** two Opus reviews, read-only.
+  - **Of `b4316c2`:** no blocker, and four majors, all fixed. The check read only R6RS
+    libraries, so an R7RS library or a `bin` program passed; an interrupt left the install
+    running; the records blamed Akku's reader for the hang, where its import parser loops; and
+    the publish steps proved the key only after the upload. Its minors are all taken.
+  - **Of `47e35e1`:** no blocker, and one major, fixed. A `local-user` in `gpg.conf` adds a
+    second signer to the wrapper's, and akku uploads every signer's key, so the proof now asks
+    for exactly one signature; reproduced in a scratch keyring with two test keys. Its minors
+    and nits are all taken: `HUP` and `QUIT` trapped, the limit bounded, "legal notices" for
+    "the license", the record's revision matched with the tag's commit, and the records' Akku
+    details.
+- **No peer check:** the M4 session was offline.
+- **Subagents:**
+
+  | Agent | Model | Tokens | Tool calls | Time |
+  |---|---|---|---|---|
+  | Reviewer of `b4316c2` | Opus | 222k | 91 | 15 min |
+  | Reviewer of `47e35e1` | Opus | 211k | 60 | 15 min |
 
 ### 2026-11-25 — the contributor files (PR #66)
 

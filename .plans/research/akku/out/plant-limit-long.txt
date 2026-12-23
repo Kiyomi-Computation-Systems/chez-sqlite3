@@ -1,0 +1,2 @@
+check-akku: AKKU_INSTALL_LIMIT is '99999999999999999999'; give at most 99999 seconds
+make: *** [Makefile:318: check-akku] Error 1

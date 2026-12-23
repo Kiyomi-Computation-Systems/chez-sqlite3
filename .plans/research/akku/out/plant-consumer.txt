@@ -1,0 +1,3 @@
+check-akku: installing chez-sqlite3 0.1.1 as a consumer would
+check-akku: consumer.sps failed with Akku's library path: Exception in chez-sqlite3: the loader refused this libsqlite3; name one this Chez can load with CHEZ_SQLITE3_LIBRARY, an absolute path with irritant "/nonexistent/libsqlite3.so"
+make: *** [Makefile:318: check-akku] Error 1

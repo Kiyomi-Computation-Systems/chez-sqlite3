@@ -1,0 +1,3 @@
+check-akku: installing chez-sqlite3 0.1.1 as a consumer would
+check-akku: consumer.sps failed with Akku's library path: Exception: library (plant-undeclared) not found
+make: *** [Makefile:318: check-akku] Error 1

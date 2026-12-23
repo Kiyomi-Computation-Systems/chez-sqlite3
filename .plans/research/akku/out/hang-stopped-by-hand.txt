@@ -1,0 +1,3 @@
+check-akku: installing chez-sqlite3 0.1.1 as a consumer would
+make: *** [Makefile:324: check-akku] Terminated
+Terminated

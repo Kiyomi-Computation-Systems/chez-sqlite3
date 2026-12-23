@@ -359,7 +359,14 @@ Proposed record is marked *(provisional)* until that record is accepted.
   `test-manifest` holds; it is no test tree (ADR-0022, decision 6).
 - **The maintainer makes, signs and pushes each tag** with the release key, `git tag -v` read
   before the push; a GitHub Release follows each, its notes the tag's CHANGELOG entry, read back
-  byte for byte. Nothing is published to Akku (ADR-0022, decisions 1, 5 and 7).
+  byte for byte (ADR-0022, decisions 1 and 5).
+- **Each release from 0.1.2 is published to Akku's index** after its Release, by `akku
+  publish` on the host from a fresh clone of the public repository at the tag, the release key
+  named to gpg and proved the only signer on a scratch file first, and the `.sig` read back
+  with `gpg --verify`. `.akkuignore` lists `site` and `tests`, and `make check-akku`, on the
+  host, installs the package as a consumer would before the tag, failing unless `src/`'s
+  libraries and its legal notices are all that land. The docs name Akku only once the index
+  lists the package (ADR-0022, amended 2026-12-22).
 - **A `v*` tag is never moved or deleted:** the ruleset "release tags" refuses both, and Pages'
   `github-pages` environment takes `v*` tags alone. A failed deploy is rerun at its tag; a fault
   in a tag's tree takes a new tag. The live check, `research/m5-closing-review/live-check.sh`,
