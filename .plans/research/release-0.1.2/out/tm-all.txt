@@ -1,0 +1,11 @@
+deps: vendor/chez-srfi linked into build/scheme-libs/srfi
+check-suites: every suite ends with (exit (suite-exit-status runner)), and every site suite with (exit (site-exit-status runner)) (3 checked)
+check-seam: the seam holds (30 libraries in 30 files checked)
+check-floors: README.org, .github/workflows (ci.yml, pages.yml), scripts/ci (build-chez.sh, build-sqlite.sh, check-action-pins.sh, check-chez.sh, check-sqlite.sh, floor.sh, report-sqlite.sh) and docs (examples.md, finding-sqlite.md, libraries.md, quickstart.md, reference.md) hold the floors in packaging/floors.sexp (chez 10.4.0, sqlite 3.45.1)
+check-ci: .github/workflows/ci.yml has the one shape check-ci reads
+check-memory-shards: MEMORY_SUITES_1 and MEMORY_SUITES_2 run each of the 93 suites once between them
+=== tests/test-manifest.sps
+%%%% Starting test manifest
+# of expected passes      107
+test: pass tests/test-manifest.sps
+test: ran 1, passed 1, failed 0, hung 0

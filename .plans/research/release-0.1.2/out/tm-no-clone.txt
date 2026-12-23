@@ -1,0 +1,17 @@
+deps: vendor/chez-srfi linked into build/scheme-libs/srfi
+check-suites: every suite ends with (exit (suite-exit-status runner)), and every site suite with (exit (site-exit-status runner)) (3 checked)
+check-seam: the seam holds (30 libraries in 30 files checked)
+check-floors: README.org, .github/workflows (ci.yml, pages.yml), scripts/ci (build-chez.sh, build-sqlite.sh, check-action-pins.sh, check-chez.sh, check-sqlite.sh, floor.sh, report-sqlite.sh) and docs (examples.md, finding-sqlite.md, libraries.md, quickstart.md, reference.md) hold the floors in packaging/floors.sexp (chez 10.4.0, sqlite 3.45.1)
+check-ci: .github/workflows/ci.yml has the one shape check-ci reads
+check-memory-shards: MEMORY_SUITES_1 and MEMORY_SUITES_2 run each of the 93 suites once between them
+=== tests/test-manifest.sps
+%%%% Starting test manifest
+FAIL README.org and docs/ hold the clone lines Akku.manifest's version calls for, one in README.org, one in the quick start
+  expected: ()
+  actual:   ("README.org:53: past its leading spaces it is \"git clone --branch v0.1.1 https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git\", but version 0.1.2 calls for \"git clone --branch v0.1.2 https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git\"" "docs/quickstart.md:18: past its leading spaces it is \"git clone --branch v0.1.1 https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git\", but version 0.1.2 calls for \"git clone --branch v0.1.2 https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git\"")
+# of expected passes      106
+# of unexpected failures  1
+suite-exit-status: exit 1 (pass 106, fail 1, xpass 0): a suite needs a pass, and no fail or xpass
+test: FAIL tests/test-manifest.sps (exit 1)
+test: ran 1, passed 0, failed 1, hung 0
+make: *** [Makefile:384: test] Error 1
