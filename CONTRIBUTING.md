@@ -102,9 +102,9 @@ request that you couldn't.
   `.akkuignore` keeps `site/` and `tests/` off a consumer's library path.
   `make check-akku` installs the package as a consumer would and fails
   unless `src/`'s libraries and its legal notices are all that land. It
-  needs `akku`, git, and a threaded Chez that finds libsqlite3, so it
-  runs outside the Guix container: run it when you add a directory, or a
-  library outside `src/`.
+  needs `akku`, git, tar, and a threaded Chez that finds libsqlite3, so
+  it runs outside the Guix container: run it when you add a directory, or
+  a library outside `src/`.
 
 ## Code
 
