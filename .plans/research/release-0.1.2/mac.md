@@ -44,11 +44,11 @@ unset CHEZ_SQLITE3_LIBRARY C_INCLUDE_PATH
 
 ## 4. Akku, if it is installed
 
-`command -v akku` prints nothing when it isn't; then skip to step 5.
+The line runs the check only when `akku` is on `PATH`, and prints nothing when it isn't. An
+akku that isn't on `PATH` can be named instead: `make check-akku AKKU=/path/to/akku`.
 
 ```
-command -v akku
-make check-akku 2>&1 | tee build/rel012-mac/check-akku.txt
+command -v akku && make check-akku 2>&1 | tee build/rel012-mac/check-akku.txt
 ```
 
 ## 5. Back to `main`, and send back
@@ -72,5 +72,10 @@ Send `rel012-mac.tgz`. A step that fails is a result too: carry on to the next o
 - Apple's run names its unavailable rows as 0.1.1's did; Homebrew's names none.
 - `test-manifest` passes on both, holding the manifest, the changelog and the clone lines at
   0.1.2 together.
+- `make test` runs `check-help` before its suites, which prints nothing when it passes: a run
+  that reaches its suites shows its `grep -o` passed on the Mac's BSD grep, which settles the
+  ledger's Open item on it.
 - `check-akku.txt`, if akku ran, ends with "src/'s 30 libraries and its legal notices installed
-  and nothing else, and a consumer queried a database", as on Linux.
+  and nothing else, and a consumer queried a database", as on Linux. ADR-0022's gate for the
+  tag is the host's run, already done; a failure on the Mac is the check's, on a Mac's
+  `/bin/sh` and BSD tools, and goes to the ledger as Open rather than holding the tag.
