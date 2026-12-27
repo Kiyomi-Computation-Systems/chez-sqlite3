@@ -1,6 +1,6 @@
 # Quick start
 
-From a clone to a first query.
+From a clone, or Akku, to a first query.
 
 ## What you need
 
@@ -37,9 +37,31 @@ scheme --libdirs chez-sqlite3/src --program app.sps
 Homebrew installs Chez as `chez`: on a Mac with Homebrew's Chez, type
 `chez` where these pages type `scheme`.
 
+## Or install it with Akku
+
+chez-sqlite3 is on [Akku's index](https://akkuscm.org/packages/chez-sqlite3/).
+With the [`akku`](https://akkuscm.org/) command, skip the clone. In your
+project's folder:
+
+```sh
+akku update
+akku install chez-sqlite3
+. .akku/bin/activate
+scheme --program app.sps
+```
+
+- `akku update` fetches the index.
+- `akku install` adds chez-sqlite3 to your `Akku.manifest`, making one if
+  there is none, and puts the library under `.akku/lib`.
+- `. .akku/bin/activate` puts `.akku/lib` on Chez's library path, for this
+  shell. Run it in each new shell.
+
+Akku installs the library alone: the examples and the tests come with a
+clone.
+
 ## A first program
 
-Save this as `app.sps`, beside the clone:
+Save this as `app.sps`, beside the clone, or in your Akku project:
 
 ```scheme
 (import (rnrs) (chez-sqlite3))
@@ -54,7 +76,7 @@ Save this as `app.sps`, beside the clone:
 (newline)
 ```
 
-Run it with the command above. It prints:
+Run it with the clone's command, or Akku's, above. It prints:
 
 ```text
 (#("bird" 2) #("cat" 4))
