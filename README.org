@@ -8,28 +8,34 @@
 ✨ *AI Disclosure:* LLMs are used extensively in the planning and development of this project.
 #+end_quote
 
-chez-sqlite3 binds SQLite's C library, =libsqlite3=, through Chez's
-foreign interface, and loads it when your program runs: there is nothing to
-compile. You open a database with its settings, run SQL and read its rows,
-run a transaction, and stop a long query from another thread. You can also
-prepare and step statements yourself, bind values, read columns, and load
-SQLite extensions.
+chez-sqlite3 calls SQLite's C library, =libsqlite3=, through Chez's
+foreign function interface. It loads the library when your program runs,
+so there is nothing to compile. You can open a database with settings, run
+SQL, read rows, run a transaction, and stop a long query from another
+thread. You can also prepare and step statements yourself, bind values,
+read columns, and load SQLite extensions.
 
-*A connection belongs to the thread that opened it.* Any other thread that
-uses it gets a wrong-thread condition, except to interrupt it.
+*A connection belongs to the thread that opened it.* If any other thread
+uses the connection, the call raises a wrong-thread condition. There is
+one exception: any thread may interrupt a connection.
 
 ** Status
 
-chez-sqlite3's suites run on:
+The tests of chez-sqlite3 run on these systems:
 
-- Linux on x86_64, on Ubuntu 24.04's SQLite; on SQLite built from its own
-  source, at the oldest version Requirements names, and at 3.54.1, built a
-  second time without extension loading; and on Guix's 3.53.1;
-- macOS 26 on arm64, on Apple's 3.51.0 and on Homebrew's 3.54.1.
+- Linux on x86_64, with each of these SQLite libraries:
+  - Ubuntu 24.04's SQLite;
+  - SQLite built from source at the oldest version that Requirements
+    lists;
+  - SQLite 3.54.1 built from source, and built a second time without
+    extension loading;
+  - Guix's SQLite 3.53.1.
+- macOS 26 on arm64, with Apple's SQLite 3.51.0 and with Homebrew's
+  SQLite 3.54.1.
 
-Linux on arm64, macOS on amd64, and macOS 14 and 15 have not run them.
-Windows is not supported. [[file:docs/libraries.md][What varies by library]] lists each behaviour
-in which these SQLites differ.
+The tests have not been run on Linux on arm64, on macOS on amd64, or on
+macOS 14 and 15. Windows is not supported. [[file:docs/libraries.md][What varies by library]] lists
+every difference in behaviour between these SQLite libraries.
 
 The API may change in any release before 1.0. [[file:CHANGELOG.md][CHANGELOG.md]] lists what each
 release changes.
@@ -39,22 +45,25 @@ release changes.
 - Chez Scheme 10.4.0 or later, built with threads
 - SQLite 3.45.1 or later
 
-The tests need more: a C compiler, with SQLite's headers =sqlite3.h= and
-=sqlite3ext.h=; GNU =timeout=, which Homebrew installs on a Mac as
-=gtimeout=; and Valgrind, for =make test-memory=. A program using
-chez-sqlite3 needs none of them.
+Running the tests needs more tools. The tests need a C compiler, and
+SQLite's header files =sqlite3.h= and =sqlite3ext.h=. They need GNU
+=timeout=, which Homebrew installs on a Mac with the name =gtimeout=. And
+=make test-memory= needs Valgrind. A program that uses chez-sqlite3 does
+not need these tools.
 
 ** Installing
 
-Clone it, and put its =src= directory on Chez's library path. There is
-nothing to build: SQLite's library is loaded when your program runs.
+Clone the repository, and add its =src= directory to Chez's library path.
+There is nothing to build, because SQLite's library is loaded when your
+program runs.
 
 #+begin_src sh
 git clone --branch v0.1.2 https://github.com/Kiyomi-Computation-Systems/chez-sqlite3.git
 scheme --libdirs chez-sqlite3/src --program app.sps
 #+end_src
 
-Or install it with [[https://akkuscm.org/][Akku]], from [[https://akkuscm.org/packages/chez-sqlite3/][its index]]. In your project's folder:
+You can also install chez-sqlite3 with [[https://akkuscm.org/][Akku]], from [[https://akkuscm.org/packages/chez-sqlite3/][Akku's index]]. Run these
+commands in your project's directory:
 
 #+begin_src sh
 akku update
@@ -63,15 +72,17 @@ akku install chez-sqlite3
 scheme --program app.sps
 #+end_src
 
-chez-sqlite3 finds the system's SQLite; =CHEZ_SQLITE3_LIBRARY= names
-another, by its absolute path. Homebrew installs Chez as =chez=. The
-[[file:docs/quickstart.md][quick start]] says more.
+chez-sqlite3 finds the system's SQLite library. To use a different
+library, set =CHEZ_SQLITE3_LIBRARY= to its absolute path. Homebrew
+installs Chez with the name =chez=, not =scheme=. The [[file:docs/quickstart.md][quick start]] has
+more detail.
 
-** A taste
+** A short example
 
-A program's body, which follows its =(import (rnrs) (chez-sqlite3))=. It
-makes a table in memory, adds two rows, and reads them back; its last line
-shows what it gives:
+This code is the body of a program. It comes after the program's
+=(import (rnrs) (chez-sqlite3))= line. The code creates a table in memory,
+adds two rows, and reads the rows back. The last line shows the value that
+the code returns:
 
 #+begin_src scheme
 (call-with-database ":memory:"
@@ -87,23 +98,23 @@ The [[file:docs/quickstart.md][quick start]] shows the whole program, and how to
 
 ** Documentation
 
-- [[file:docs/quickstart.md][Quick start]]: from a clone, or Akku, to a first query.
-- [[file:docs/examples.md][Examples]]: five programs for everyday work, JSON among them.
-- [[file:docs/finding-sqlite.md][Finding SQLite]]: which library is loaded, and how to name another.
-- [[file:docs/libraries.md][What varies by library]]: what differs between the SQLites the suites ran on.
-- [[file:docs/reference.md][API reference]]: every name the library exports.
+- [[file:docs/quickstart.md][Quick start]]: install the library, from a clone or with Akku, and run a first query.
+- [[file:docs/examples.md][Examples]]: five complete programs for common tasks, including JSON.
+- [[file:docs/finding-sqlite.md][Finding SQLite]]: which SQLite library is loaded, and how to choose a different one.
+- [[file:docs/libraries.md][What varies by library]]: the differences between the SQLite libraries that the tests ran on.
+- [[file:docs/reference.md][API reference]]: every name that the library exports.
 
 The pages are also on the [[https://kiyomi-computation-systems.github.io/chez-sqlite3/][docs site]].
 
 ** Contributing
 
-[[file:CONTRIBUTING.md][CONTRIBUTING.md]] says how to set up, which checks a pull request must
-pass, and the house rules.
+[[file:CONTRIBUTING.md][CONTRIBUTING.md]] explains how to set up, which checks a pull request
+must pass, and the project's rules.
 
 ** Security
 
-Report a suspected vulnerability privately, as [[file:SECURITY.md][SECURITY.md]] says, never
-in a public issue.
+If you think you have found a vulnerability, report it privately, as
+[[file:SECURITY.md][SECURITY.md]] describes. Do not open a public issue.
 
 ** License
 
