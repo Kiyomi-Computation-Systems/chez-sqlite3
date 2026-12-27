@@ -1,23 +1,23 @@
 (import (rnrs) (chez-sqlite3))
 
 ;; show : String Any -> Void
-;; Prints the label, then the value as write writes it.
+;; Prints the label, then the value in the form that write prints.
 (define (show label value)
   (display label)
   (display ": ")
   (write value)
   (newline))
 
-;; The file is made in the directory you run this from, the first time.
-;; The settings are set each time it opens.
+;; The first run creates the file, in the directory where you run this
+;; program. The settings are applied every time the file is opened.
 (define db
   (open-database "notes.db"
                  '((journal-mode . wal)
                    (foreign-keys . #t)
                    (busy-timeout . 5000))))
 
-;; Each migration runs once, in order. The file's user_version says how
-;; many have run.
+;; Each migration runs once, in order. The file's user_version is the
+;; number of migrations that have run.
 (define migrations
   '("create table notebooks (id integer primary key, name text not null unique);
      create table notes (id integer primary key,
@@ -30,8 +30,9 @@
 (define (schema-version) (vector-ref (query-row db "pragma user_version") 0))
 
 ;; migrate! : -> Void
-;; Runs each migration the file has not had, each in a transaction with
-;; its new user_version, so a failed one leaves the file as it was.
+;; Runs each migration that the file has not had. Each migration runs in a
+;; transaction together with its new user_version, so a failed migration
+;; leaves the file unchanged.
 (define (migrate!)
   (let loop ((version (schema-version)))
     (when (< version (length migrations))
@@ -47,7 +48,7 @@
 (show "journal" (query-row db "pragma journal_mode"))
 (show "busy timeout" (query-row db "pragma busy_timeout"))
 
-;; With foreign keys on, a note must name a notebook that is there.
+;; With foreign keys on, a note must refer to a notebook that exists.
 (show "no such notebook"
       (guard (e ((sqlite-constraint? e) (sqlite-error-extended-code e)))
         (execute! db "insert into notes (notebook, body) values (?, ?)" 99 "lost")

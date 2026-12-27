@@ -331,17 +331,16 @@ newest first.
   - **The release's Mac run** was on `10a9569`, PR #59's head, not on the tagged `21b3e1b`. PR
     #60 changed only text, and the maintainer chose to skip a rerun (2026-11-21). 0.1.1's Mac run
     was on `91c5ccc`, and 0.1.2's on `fa1dc29`, each a tree its tag's.
-  - **Akku's index doesn't list 0.1.2 yet.** akkuscm.org queued the upload on 2026-12-23. A
-    daily routine, "chez-sqlite3: Akku listing check", fetches its page and its index on the
-    release's host, and notifies the maintainer once they list it. Then: `akku install` from
-    the index in a throwaway project, the program of `check-akku`'s clause 2 run there, and the
-    docs' Akku lines in a PR of their own ([the research](research/akku/README.md), Publishing
-    0.1.2, steps 5 and 6). Disable the routine once it reports the listing.
+  - **Akku's index lists 0.1.2,** since its rebuild of 2026-12-26, and the docs name it (PR
+    #70). The listing routine is disabled.
+  - **`test-native`'s FIFO row for `sqlite3_load_extension` failed once on CI,** on PR #70's
+    `current` job, as `released-by-the-watchdog`; a rerun passed. Its cause is not known, and it
+    was not reproduced, so it is no trap (PR #70's close-out).
+  - **`memory-1` took 44m35s and `memory-2` 31m39s** on PR #70's run, a docs change.
   - **`check-akku` passed on a Mac,** in 0.1.2's Mac run, on its `/bin/sh` and BSD tools; the
     output names no akku version. It stops the install by its process ID, which is the install
-    itself only where akku's launcher `exec`s, as Guix's does. Whether Akku's archive applies
-    `export-ignore` is its server's to show, once it lists the package: a sibling's cached
-    archive did.
+    itself only where akku's launcher `exec`s, as Guix's does. Akku's archive applies
+    `export-ignore`: the listed archive's tree is `git archive v0.1.2`'s.
   - **`check-help` reads a quoted `make` command's first target alone,** in a code span on one
     line. A second goal, a span wrapped across lines and a fenced block are read by nothing
     (PR #66's second review). Its `grep -o` passed on a Mac's BSD grep, in 0.1.2's Mac run.
@@ -352,6 +351,30 @@ newest first.
     (ADR-0005, amended).
 
 ## Close-outs
+
+### 2026-12-27 — the docs' Akku lines (PR #70)
+
+- **Asked** by the maintainer: "this library is now published on akku - check to make sure",
+  then "open a new PR to update the readme and docs with Akku instructions".
+- **Checked first,** on the host with akku 1.2.0:
+  - the index, rebuilt 2026-12-26 00:12 GMT, lists chez-sqlite3 0.1.2, and its page answers
+    200;
+  - the listed archive has the index's sha256, `075c59ee…`, and its tree is `git archive
+    v0.1.2`'s, file for file;
+  - in a throwaway project, `akku update`, `akku lock` and `akku install` from the index landed
+    `src/`'s 30 libraries and `LICENSE` alone, and the program of `check-akku`'s clause 2
+    printed `#("akku" 2)`. Akku wrote to the real `~/.cache/akku` under another `HOME`.
+- **Built:** README.org's Installing and the quick start's "Or install it with Akku" gain the
+  four commands, tried as written in an empty directory. They name no version, so a release
+  bumps nothing new. Merged as `446ae86`.
+- **CI's first attempt failed `current`,** 92 of 93: `test-native`'s FIFO row for
+  `sqlite3_load_extension` answered `released-by-the-watchdog`, its other values as expected,
+  the collection finished before the load returned. The suite took 32 s, so the 30 s watchdog
+  fired. The same suite passed on `main` and `floor` in that run, and 48 of 48 times in the
+  container, 16 at once, at 4 s each. The rerun passed with the branch unchanged.
+- **No review:** a docs change of 35 lines, read by the maintainer.
+- **The listing routine** was found disabled, since 2026-12-26 14:32 UTC; its fire that day
+  failed, its environment unavailable, so it never reported the listing.
 
 ### 2026-12-23 — the release of 0.1.2 (PR #68), and its Akku publish
 

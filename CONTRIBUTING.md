@@ -68,7 +68,8 @@ request that you couldn't.
   to `MEMORY_SUITES_1` or `MEMORY_SUITES_2` in the Makefile, whichever took
   less time on CI (each memory job prints a `time:` line per suite).
   `make test` fails, naming it, until it is in one.
-- **`docs/`:** it is for people using the library. Keep it short and plain.
+- **`docs/`:** it is for people using the library. Keep it short and plain,
+  and follow [Writing the docs](#writing-the-docs).
   - A new page goes in README.org's Documentation list and in
     `site/pages.sls`, the site's nav, in the same order and under the same
     label, which is also the page's `# ` title.
@@ -143,6 +144,28 @@ request that you couldn't.
 - Chez fixes no order for a call's arguments, nor `map` for its calls:
   depend on neither.
 - Test what the code does, never what a comment says.
+
+## Writing the docs
+
+Many readers of README.org and `docs/` do not have English as their first
+language, and some read the pages through a translation tool. Write for
+them:
+
+- **Use the standard term.** A procedure *returns* a value and *raises* a
+  condition. You *set* a variable. A page *describes* or *explains*
+  something. Do not write that a call "gives" or "answers" a value.
+- **Write "a condition for which `sqlite-error?` is true",** not "a
+  condition that `sqlite-error?` holds".
+- **One idea per sentence.** Keep a sentence under about 25 words, and
+  give every sentence its subject and its verb.
+- **Repeat the noun.** Write "Homebrew's library", not "Homebrew's". Do not
+  use "it" when the noun is more than one clause back.
+- **No idioms.** Write "immediately", not "at once"; "manually", not "by
+  hand".
+- **One word for one thing.** A "directory" stays a directory on every
+  page: it does not become a "folder".
+- **Do not change a fact to make a sentence simpler.** If the plain
+  sentence would say less, write two sentences.
 
 ## Pull requests
 

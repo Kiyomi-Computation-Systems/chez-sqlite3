@@ -83,6 +83,8 @@
   comment there but `tests/fixtures/`, a suite's input (ADR-0022).
 * `/docs` is for user facing documentation only.
 * Documentation should be very concise, focused, to the point, ELI5 style.
+* README.org and `docs/` are written for readers whose first language is not
+  English: follow CONTRIBUTING.md's "Writing the docs".
 * `Makefile` should have a `help` command which lists all of its commands
 * Libraries are R6RS `.sls`; libraries and programs contain their own code —
   no shared include bodies. R6RS forbids assigning an exported variable —
