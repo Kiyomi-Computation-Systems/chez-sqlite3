@@ -91,7 +91,7 @@ Nothing is built: put the clone's `src` on Chez's library path.
   README.org's Requirements as `below-floor`, as an older macOS's may
   be. Name a newer one with `CHEZ_SQLITE3_LIBRARY`, or, on Linux,
   install one where discovery looks before the file it refused
-  ([when it is refused](docs/finding-sqlite.md#when-it-is-refused),
+  ([when it is refused](docs/finding-sqlite.md#when-a-library-is-refused),
   [who needs the override](docs/finding-sqlite.md#who-needs-the-override)).
   Ubuntu 24.04's own `chezscheme` package is too old as well: build
   Chez from its source, or use Guix's or Homebrew's

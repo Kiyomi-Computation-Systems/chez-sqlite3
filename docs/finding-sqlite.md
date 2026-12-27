@@ -1,11 +1,12 @@
 # Finding SQLite
 
-chez-sqlite3 loads SQLite's library, `libsqlite3`, once, the first time
-your program needs it. This page says which file it picks, why it can
-refuse one, and how to name your own. The reference's
-[Which SQLite](reference.md#which-sqlite) is the short form.
+chez-sqlite3 loads SQLite's library, `libsqlite3`, one time: the first
+time your program needs it. This page explains which file chez-sqlite3
+chooses, why it can refuse a file, and how to choose a file yourself.
+[Which SQLite](reference.md#which-sqlite), in the reference, is a shorter
+description.
 
-## Name it yourself
+## Set the path yourself
 
 Set `CHEZ_SQLITE3_LIBRARY` to the library's absolute path:
 
@@ -13,81 +14,102 @@ Set `CHEZ_SQLITE3_LIBRARY` to the library's absolute path:
 export CHEZ_SQLITE3_LIBRARY=/opt/sqlite/lib/libsqlite3.so.0
 ```
 
-chez-sqlite3 loads that file with no search of its own, and has nothing to
-fall back to; on a Mac,
-[`DYLD_LIBRARY_PATH`](#dyld_library_path-on-a-mac) can still swap it. A
-relative path, a bare name and `""` are refused.
+chez-sqlite3 loads that file, and does not search for one. If that file
+cannot be used, chez-sqlite3 tries no other file. On a Mac,
+[`DYLD_LIBRARY_PATH`](#dyld_library_path-on-a-mac) can still replace the
+file. chez-sqlite3 refuses a relative path, a file name with no directory,
+and `""`.
 
-## Or let it look
+## Or let chez-sqlite3 search
 
-With `CHEZ_SQLITE3_LIBRARY` unset, it takes the first file that exists on
-a short list. The list depends on the system:
+When `CHEZ_SQLITE3_LIBRARY` is not set, chez-sqlite3 uses the first file
+that exists in a short list. The list depends on the system:
 
-| System | Where it looks, in order | Source |
+| System | Where chez-sqlite3 searches, in order | Source |
 |---|---|---|
-| Linux, when Chez runs on Guix's C library, as Guix's Chez does | `lib/libsqlite3.so.0` in `$GUIX_ENVIRONMENT`, `$GUIX_PROFILE`, `~/.guix-home/profile`, `~/.guix-profile`, then `/run/current-system/profile` | `guix-environment`, `guix-profile`, `guix-home`, `guix-user-profile`, `guix-system` |
+| Linux, when Chez uses Guix's C library, as the Chez from Guix does | `lib/libsqlite3.so.0` in `$GUIX_ENVIRONMENT`, `$GUIX_PROFILE`, `~/.guix-home/profile`, `~/.guix-profile`, then `/run/current-system/profile` | `guix-environment`, `guix-profile`, `guix-home`, `guix-user-profile`, `guix-system` |
 | Other Linux | `libsqlite3.so.0` in `/usr/local/lib`, `/usr/lib/x86_64-linux-gnu` (`/usr/lib/aarch64-linux-gnu` on arm64), `/usr/lib64`, then `/usr/lib` | `system` |
 | A Mac | Apple's `/usr/lib/libsqlite3.dylib` | `macos-system` |
 | Any other system | nothing | |
 
-The source is what `sqlite-library-source` answers, and `override` for
-`CHEZ_SQLITE3_LIBRARY`. The
-[quick start](quickstart.md#which-sqlite-did-it-load) shows how to read it.
+The Source column shows the value that `sqlite-library-source` returns.
+`sqlite-library-source` returns `override` for `CHEZ_SQLITE3_LIBRARY`. The
+[quick start](quickstart.md#which-sqlite-did-it-load) shows how to print
+the source of the path.
 
-Apple's library is no file on disk: macOS keeps it in its shared cache. So
-`ls` won't find it, but it loads.
+Apple's library is not a file on disk, because macOS keeps the library in
+its shared cache. So `ls` does not show the file, but the library loads.
 
-## When it is refused
+## When a library is refused
 
-When no file can be chosen, or the chosen one fails to load or fails its
-checks, the load is refused, and no other file is tried. The refusal is a
-condition that `sqlite-library-unavailable?` holds, and
-`sqlite-library-unavailable-reason` gives one of these:
+chez-sqlite3 refuses to load a library in three cases: no file can be
+chosen, the chosen file fails to load, or the chosen file fails a check.
+After a refusal, chez-sqlite3 tries no other file. A refusal raises a
+condition for which `sqlite-library-unavailable?` is true.
+`sqlite-library-unavailable-reason` returns one of these reasons:
 
 | Reason | Why |
 |---|---|
-| `invalid-override` | `CHEZ_SQLITE3_LIBRARY` is set, but not to an absolute path. |
-| `not-found` | No file on the list exists. `sqlite-library-unavailable-candidates` gives every path it looked at. |
-| `load-failed` | The system's loader could not load the file, as when an override names no file, or the library misbehaved as it started. |
-| `below-floor` | The library is older than [README.org's Requirements](../README.org) allow. |
-| `not-threadsafe` | The library was built for one thread alone, `THREADSAFE=0`. |
-| `missing-api` | The library lacks a function chez-sqlite3 needs. |
+| `invalid-override` | `CHEZ_SQLITE3_LIBRARY` is set, but its value is not an absolute path. |
+| `not-found` | No file in the list exists. `sqlite-library-unavailable-candidates` returns every path that was checked. |
+| `load-failed` | The system's loader could not load the file, for example because the override's path is not an existing file. Or the file loaded, but the library failed when it started. |
+| `below-floor` | The library is older than [README.org's Requirements](../README.org) allows. |
+| `not-threadsafe` | The library was built for use by one thread only, with `THREADSAFE=0`. |
+| `missing-api` | The library does not have a function that chez-sqlite3 needs. |
 
-Each refusal's message says what to do, and
+The message of each refusal tells you what to do.
 [`sqlite-library-unavailable-detail`](reference.md#sqlite-library-unavailable-detail)
-and the entries beside it give the details: the path, where it came from,
-and more by reason, such as the loader's message or the version found. The
-fix is to name a SQLite that passes with `CHEZ_SQLITE3_LIBRARY`; or, with it
-unset, to install one where the list looks before the file refused, such as
-`/usr/local/lib` on Linux outside Guix.
+and the entries next to it return the details. The details are the path,
+the source of the path, and more that depends on the reason, such as the
+loader's message or the version that was found.
+
+There are two ways to fix a refusal:
+
+- Set `CHEZ_SQLITE3_LIBRARY` to a SQLite library that passes the checks.
+- Leave `CHEZ_SQLITE3_LIBRARY` unset, and install a SQLite library in a
+  directory that comes earlier in the list than the refused file, for
+  example `/usr/local/lib` on Linux outside Guix.
 
 ## Who needs the override
 
-- **Guix:** no one, when SQLite is in the profile or the `guix shell`.
-- **Ubuntu 24.04:** no one, with its `libsqlite3-0` package installed. Its
-  own library is found.
-- **macOS 26:** no one, for Apple's library. An older macOS's library may be
-  older than [README.org's Requirements](../README.org) allow, and is then
-  refused as `below-floor`: name Homebrew's. Any other library, Homebrew's
-  among them, needs the override. On an arm64 Mac, Homebrew's is
-  `/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib`. Apple's has no extension
-  loading, so a program that loads extensions names another.
-- **A library off the list,** such as one from Nix, one under `/opt`, or
-  your own build installed outside the list's folders.
-- **A system whose SQLite is too old:** it is found, then refused as
-  `below-floor`. Name a newer one.
-- **Any other system,** where the tests have not run: there is no list, so
-  only the override names a library.
+The override is `CHEZ_SQLITE3_LIBRARY`.
+
+- **Guix:** you do not need the override when SQLite is in the profile or
+  in the `guix shell`.
+- **Ubuntu 24.04:** you do not need the override when the `libsqlite3-0`
+  package is installed. chez-sqlite3 finds Ubuntu's library.
+- **macOS:** on macOS 26, you do not need the override for Apple's
+  library.
+  - On an older macOS, Apple's library may be older than
+    [README.org's Requirements](../README.org) allows. chez-sqlite3 then
+    refuses it, with the reason `below-floor`. Set the override to
+    Homebrew's library.
+  - Every other library needs the override, including Homebrew's library.
+    On an arm64 Mac, Homebrew's library is
+    `/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib`.
+  - Apple's library cannot load extensions, so a program that loads
+    extensions needs the override too.
+- **A library that is not in the list** needs the override. Examples are a
+  library from Nix, a library under `/opt`, and your own build installed
+  outside the directories of the list.
+- **A system whose SQLite is too old** needs the override, or a newer
+  library earlier in the list. chez-sqlite3 finds the old library, then
+  refuses it, with the reason `below-floor`.
+- **Any other system,** where the tests have not been run, needs the
+  override. There is no list for such a system, so the override is the
+  only way to choose a library.
 
 ## `DYLD_LIBRARY_PATH` on a Mac
 
 chez-sqlite3 never reads `LD_LIBRARY_PATH` or `DYLD_LIBRARY_PATH`. On
-Linux, `LD_LIBRARY_PATH` doesn't change which file an absolute path loads.
-On a Mac, `DYLD_LIBRARY_PATH` can: macOS's loader looks in its folders
-first for a file of the same name, and loads that instead. That holds for
-Apple's path, for an override's, and for an extension's.
+Linux, `LD_LIBRARY_PATH` does not change which file an absolute path
+loads. On a Mac, `DYLD_LIBRARY_PATH` can change it. The macOS loader first
+searches the directories of `DYLD_LIBRARY_PATH` for a file with the same
+name, and loads that file if it finds one. This is true for the paths of
+Apple's library, an override and an extension.
 
-Then `sqlite-library-path` still gives the path asked for, while
-`sqlite-version` and `sqlite-source-id` describe the file loaded. So on a
-Mac, set `DYLD_LIBRARY_PATH` only to folders you trust, or leave it unset
+When that happens, `sqlite-library-path` still returns the path that was
+requested, but `sqlite-version` and `sqlite-source-id` describe the file
+that was loaded. So on a Mac, set `DYLD_LIBRARY_PATH` only to directories
+that you trust, or leave it unset
 ([Which SQLite](reference.md#which-sqlite)).
