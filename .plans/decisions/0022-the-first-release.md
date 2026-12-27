@@ -354,8 +354,10 @@ and #72): "I don't want to make a new release to publish docs". Their pick, thro
 - **A deploy from `main` names `blob/main/`** in its links to repository files, which the
   amendment of 2026-11-20 refused. The next tag's deploy names its tag again. So the site is
   the last deploy's: `main`'s docs can describe what no release has.
-- **The live check's TAG is the deployed ref,** `main` after a deploy from `main`. Before a
-  tag, its run against the deployed site may meet `main`'s render, not the last release's.
+- **The live check reads a tag's deploy alone.** `live-check.sh` refuses `main` as its TAG, a
+  usage error. Run as `v0.1.2` on the deploy from `main`, it failed its `links` clause by
+  name, each link `blob/main/`. So nothing checks a deploy from `main` live but its Pages run,
+  and the release's step still runs after a tag's deploy.
 - **First used on 2026-12-27:** run 52147741923, on `0d09271`, its build and deploy passing;
   the site's quick start, Finding SQLite and reference then served the plain-English pages.
   The run before it, 52146432569, on the same commit under the old rule, built and was
