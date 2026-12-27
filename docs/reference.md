@@ -115,9 +115,10 @@ which `sqlite-error?` is true, and nothing is left open.
 Each call opens the database one time, and applies each setting one time.
 A program can re-enter a call that has already begun: through a
 continuation, through a timer's handler, or by resuming an engine a second
-time. A re-entry changes nothing. It raises a condition for which
-`sqlite-closed?` is true. If the re-entry is after the call's last step,
-the call ends again in the same way that it ended the first time. A
+time. A re-entry does nothing to the connection. A re-entry before the
+call's last step raises a condition for which `sqlite-closed?` is true. A
+re-entry after the last step ends the call again, in the same way that it
+ended the first time. A
 continuation that was captured before the call began starts a new call.
 
 #### Settings
@@ -183,16 +184,16 @@ another connection holds raises busy immediately.
 
 The last four settings of the table are each applied with one C call, not
 with SQL. The value is read back from the result of that call. If the list
-omits one of these settings, the connection keeps the library's default:
+omits one of these settings, the connection starts in this state:
 
 | Setting | Default |
 |---|---|
 | `defensive` | off in most libraries; on in Apple's library |
 | `dqs-dml`, `dqs-ddl` | on in every tested library |
-| `enable-load-extension` | off, whatever the state of the library's own switch |
+| `enable-load-extension` | not allowed: `load-extension!` refuses, whatever the state of the library's own switch |
 
-So a program that needs the same behaviour on every library gives the
-setting.
+So a program that needs the same behaviour on every library must include
+the setting.
 
 With `defensive` on, `PRAGMA writable_schema = 1` runs, but has no effect:
 
@@ -246,7 +247,7 @@ timeout:
 The first three rows apply to a file in the default journal mode. Every
 other setting runs without waiting. On a file that is already in WAL mode,
 `(journal-mode . wal)` runs without waiting, whatever the other
-connections are doing. So every connection to that file can give this
+connections are doing. So every connection to that file can use this
 setting. There is one exception: a connection that has set `locking_mode`
 to `exclusive`. While that connection holds the file, no other connection
 can read the file.
@@ -258,9 +259,10 @@ close-database! : Database -> Void
 ```
 
 Closes the connection. A second close does nothing. After a close, every
-other procedure refuses the connection, and raises a condition for which
-`sqlite-closed?` is true. A close from another thread raises a
-wrong-thread condition, whether the connection is closed or open.
+other procedure that uses the connection, except `interrupt-database!`,
+raises a condition for which `sqlite-closed?` is true. A close from
+another thread raises a wrong-thread condition, whether the connection is
+closed or open.
 
 A close first finalizes the connection's live statements, starting with
 the oldest. If a finalize fails, the connection is still closed, and the
@@ -303,11 +305,11 @@ the values that the procedure returns.
 When a setting fails, the connection is closed, the setting's condition is
 raised, and the procedure is never called.
 
-The connection is closed when the procedure returns, when it raises a
-condition, and when control leaves it through a continuation. The
+The connection is closed when the procedure returns, when it raises, and
+when control leaves it through a continuation. The
 connection's live statements are finalized in the same way as by
-`close-database!`. A condition that the procedure raises reaches the
-caller unchanged. After a normal return, the close can still raise its own
+`close-database!`. Whatever the procedure raises reaches the caller
+unchanged. After a normal return, the close can still raise its own
 failure, for example a commit that was lost. In that case,
 `call-with-database` returns no values.
 
@@ -374,12 +376,12 @@ What an interrupt stops, and what it does not stop:
 
 - **A running step or prepare** stops immediately.
 - **A wait for another connection's lock** does not stop. The wait ends
-  only when the `busy-timeout` ends, so keep the timeout as short as you
-  can accept.
+  only when the `busy-timeout` ends, or when the other connection releases
+  its lock. So do not set a timeout longer than you can wait.
 - **A statement that is at a row** counts as running. The interrupt stays
-  active, and every new statement on the connection fails with it,
-  including `commit` and `rollback`, until that statement is reset or
-  finalized.
+  active until that statement is reset or finalized. Until then, every new
+  statement on the connection fails with the interrupt, including `commit`
+  and `rollback`.
 - **An interrupt that arrives while nothing is running** is lost, and the
   next statement runs normally.
 - **An interrupted write** ends its transaction. An interrupted `select`
@@ -387,7 +389,7 @@ What an interrupt stops, and what it does not stop:
 - **While `with-transaction` rolls back,** an interrupt does nothing, so
   the rollback runs. If an interrupt stops the `commit` of
   `with-transaction`, the transaction is rolled back. A statement that is
-  left at a row still stops the rollback, as described above.
+  at a row still stops the rollback, as described above.
 
 An interrupt can arrive between two statements and be lost. So a watchdog
 calls `interrupt-database!` repeatedly until the work has stopped:
@@ -401,7 +403,8 @@ calls `interrupt-database!` repeatedly until the work has stopped:
     (loop)))
 ```
 
-On a connection that is closed, or that is closing, it does nothing.
+On a connection that is closed or closing, `interrupt-database!` does
+nothing.
 
 ```scheme run
 (call-with-database ":memory:"
@@ -460,12 +463,12 @@ load-extension! : (case-> (Database String -> Void) (Database String String -> V
 
 Loads the extension at the path into the connection. The connection must
 have been opened with `(enable-load-extension . #t)`. Call
-`load-extension!` on the connection's own thread, like every other
-procedure.
+`load-extension!` on the connection's own thread, like every procedure
+except `interrupt-database!`.
 
 The path must be absolute. A relative path, a file name with no directory,
-and `""` are assertion violations, because the working directory or the
-loader's own search would choose the file. SQLite tries the path as given.
+and `""` are assertion violations. With such a path, the working directory
+or the loader's own search would choose the file. SQLite tries the path as given.
 If that fails, it tries the path with `.so` added, or `.dylib` on a Mac.
 So `/opt/app/lib/ext` loads `/opt/app/lib/ext.so`.
 
@@ -475,7 +478,7 @@ directories of `DYLD_LIBRARY_PATH` for a file with the same name, and
 loads that file instead. It does the same for the SQLite library itself
 ([Which SQLite](#which-sqlite)).
 
-The second form gives the extension's entry point, which is the C function
+The second form takes the name of the extension's entry point, the C function
 that sets the extension up. Without an entry point, SQLite tries
 `sqlite3_extension_init`. Then it tries a name that it builds from the
 file's name: `sqlite3_`, then the letters of the file's name after any
@@ -494,17 +497,18 @@ be opened, the message contains the last path that was tried, which has
 the suffix added.
 
 When the extension's setup fails, the message starts with SQLite's "error
-during initialization: ". There are two cases:
+during initialization: ". The rest of the message depends on how the setup
+failed:
 
 - The setup gives its reason in its own message. That message is always
   quoted after the prefix.
 - The setup fails because one of its own calls failed. Then the reason is
   on the connection, and it is added to the message only when the failed
   call changed the connection's error code. So when the connection already
-  had that code before the load, the message is SQLite's text alone. This
-  happens after an earlier failure with the same code. One example is a
-  second load that fails in the same way while a statement is held at a
-  row.
+  had that code before the load, the message is SQLite's text alone. The
+  connection can already have that code because an earlier call failed
+  with the same code. For example, a load fails while a statement is at a
+  row, and a second load then fails in the same way.
 
 What a load does to the connection:
 
@@ -551,11 +555,12 @@ is reset, and it is used again when the same SQL is run again. When you
 set `foreign_keys` or `trusted_schema`, each kept statement is prepared
 again, one time, at its next use.
 
-A raised condition always finishes the statement, including a condition
-that the handler of a timer or of a keyboard interrupt raises. Two other
+A raise always finishes the statement, including a raise from the handler
+of a timer or of a keyboard interrupt. Two other
 exits can leave the statement at a row until the connection closes:
 
-- such a handler leaves through a continuation;
+- the handler of a timer or of a keyboard interrupt leaves through a
+  continuation;
 - an engine runs out of fuel, and is never resumed.
 
 While the statement is at a row, an interrupt on the connection stays
@@ -565,17 +570,17 @@ the connection to clear this state.
 Each call runs one time. A program can re-enter a call that has already
 begun: through a continuation, through a timer's handler, or by resuming
 an engine a second time. After the call's statement has been finished, a
-re-entry changes nothing: it raises a condition for which `sqlite-closed?`
+re-entry does nothing to the connection: it raises a condition for which `sqlite-closed?`
 is true.
 
 For `execute!`, `query` and `query-row`, this is true even when two
 re-entries are in progress at the same time. The call makes its statement
 one time and takes each step one time, by whichever re-entry reaches the
-step first. A re-entry that is behind another re-entry raises the same
-condition. A re-entry after the end of the call ends again in the same way
+step first. If another re-entry has already taken a step, a re-entry that
+tries to take the same step raises the same condition. A re-entry after the end of the call ends again in the same way
 that the call ended.
 
-A re-entry into the library's own bookkeeping raises an assertion
+A re-entry into the library's own internal code raises an assertion
 violation instead. A continuation that was captured before the call began
 starts a new call.
 
@@ -649,8 +654,7 @@ Calls the procedure on each row in order, as `(proc acc row)`, like
 `fold-left`. `acc` starts as the value that follows the procedure in the
 arguments, and each result of the procedure is the next `acc`.
 `query-fold` returns the last result, or the starting value when there is
-no row. A condition that the procedure raises reaches the caller
-unchanged.
+no row. Whatever the procedure raises reaches the caller unchanged.
 
 ```scheme run
 (call-with-database ":memory:"
@@ -672,8 +676,8 @@ reading. This has two effects:
 When the procedure writes, run the fold inside a transaction that you
 began with `begin immediate`, which takes the write lock first.
 
-The statement is finished when the procedure returns, when it raises a
-condition, and when control leaves it through a continuation. A
+The statement is finished when the procedure returns, when it raises, and
+when control leaves it through a continuation. A
 continuation that re-enters a finished fold never calls the procedure
 again. The re-entry raises a condition for which `sqlite-closed?` is true,
 or an assertion violation. A re-entry after the last step returns the
@@ -684,7 +688,8 @@ runs out of fuel while the fold holds its statement, the statement is
 finished while the fold is still using it. Then:
 
 - If the engine ran out before the last step, for example while the
-  procedure was running, the resumed fold raises a closed condition.
+  procedure was running, the resumed fold raises a condition for which
+  `sqlite-closed?` is true.
 - If the engine ran out after the last step, the resumed fold returns its
   result.
 - If finishing the statement fails when the engine runs out, the engine is
@@ -742,8 +747,8 @@ true, or, inside a statement, an assertion violation.
 changes : Database -> Natural
 ```
 
-Returns the number of rows that the last `insert`, `update` or `delete` on
-this connection changed, after that statement finished. The number does
+Returns the number of rows that the last finished `insert`, `update` or
+`delete` on this connection changed. The number does
 not include rows that the statement's triggers changed, or rows that a
 foreign key's cascade changed.
 
@@ -810,8 +815,8 @@ is reading, but it is not a transaction: the result is `#f`.
 ## Transactions
 
 `with-transaction` runs your procedure inside a transaction. It commits
-when the procedure returns. It rolls back when the procedure raises a
-condition, or when control leaves the procedure in another way.
+when the procedure returns. It rolls back when the procedure raises, or when
+control leaves the procedure in another way.
 
 ### `with-transaction`
 
@@ -824,7 +829,8 @@ committed, `with-transaction` returns the values that the procedure
 returned.
 
 `Mode` is `'deferred`, `'immediate` or `'exclusive`, with the same meaning
-as in SQLite's `begin`. The default is `'immediate`:
+as in SQLite's `begin`. The default is `'immediate`. `'immediate` and
+`'deferred` take the write lock at different times:
 
 - An `'immediate` transaction takes the write lock first, so its writes do
   not fail as busy in the middle of the transaction.
@@ -866,22 +872,21 @@ back with its other changes.
 ;; => (#("kept"))
 ```
 
-When the procedure raises a condition, that condition reaches the caller
-unchanged.
+Whatever the procedure raises reaches the caller unchanged.
 
 Some failures end the whole transaction themselves: `insert or rollback`,
-an interrupted write, and, in many statements, a full disk or a lack of
-memory. A lack of memory ends the transaction even in a `select` that
-reads a table. The transaction ends at the step. If memory ran out while a
-column was read, the transaction ends at the statement's next `reset!` or
+an interrupted write, and, in many statements, a full disk or running out
+of memory. Running out of memory ends the transaction even in a `select`
+that reads a table. The transaction ends at the step. If SQLite ran out of
+memory while a column was read, the transaction ends at the statement's next `reset!` or
 finalize.
 
 The error's code and its SQL do not tell you whether the transaction
 ended. The same out-of-memory failure ends the transaction in one
 statement and not in another, and the way SQLite was built can change the
 result. Call `in-transaction?` after the failure to find out.
-`with-transaction` also calls it, and rolls back only a transaction that
-is still open.
+`with-transaction` also calls it, and rolls back its own level only if the
+transaction is still open.
 
 When `with-transaction` cannot commit, for example because a deferred
 foreign key is missing, it rolls back and raises the commit's error.
@@ -894,7 +899,7 @@ interrupt condition is raised.
 The procedure can catch an error that ended the transaction, and then
 return. In that case there is nothing left to commit, and
 `with-transaction` raises a condition for which
-`sqlite-transaction-ended?` is true. The writes that the procedure made
+`sqlite-transaction-ended?` is true (the *ended condition*). The writes that the procedure made
 after the transaction ended were not part of a transaction. Each of those
 writes was saved immediately, and it stays saved.
 
@@ -946,14 +951,14 @@ was stopped before the call started makes a new call when it is resumed.
 `with-transaction` does not work across an engine's preemption. When an
 engine runs out of fuel inside it, the transaction is rolled back. That
 rollback can fail. For example, a nested level's `RELEASE` fails while an
-`insert ... returning` of the procedure is held at a row. Then the engine
+`insert ... returning` of the procedure is at a row. Then the engine
 is lost: the engine's caller gets Chez's own assertion violation, "no
 engine active".
 
-Control also leaves the call when code inside the call resumes an engine,
-or calls a continuation, that was captured outside the call. The
-transaction is rolled back, and the return of the call raises the ended
-condition. If you use engines, run `begin` and `commit` yourself, with
+Code inside the call can resume an engine that was started outside the
+call, or call a continuation that was captured outside the call. In both
+cases, control leaves the call, and the call's own level is rolled back.
+If the call later returns, it raises the ended condition. If you use engines, run `begin` and `commit` yourself, with
 `execute!`.
 
 ### `sqlite-transaction-ended?`
@@ -989,8 +994,8 @@ connection. Parameters are numbered from 1, and columns from 0. To bind
 values to a statement's parameters, and to read its columns, use the
 procedures in [Values](#values).
 
-A statement is always in one of four states: ready, at a row, done, or
-failed. `prepare-statement` and `reset!` make a statement ready. `step!`
+Until it is finalized, a statement is always in one of four states: ready,
+at a row, done, or failed. `prepare-statement` and `reset!` make a statement ready. `step!`
 puts it at a row, or makes it done or failed. Only `reset!` makes a done
 or failed statement ready again. `step!` on a done or failed statement is
 an assertion violation, and the state does not change.
@@ -1003,9 +1008,10 @@ example, after `pragma cache_size = 7; select 1` is refused, the cache
 size is 7. SQL that contains U+0000, or SQL that is longer than 2^31-2
 bytes of UTF-8, is also an assertion violation, and nothing is prepared.
 
-After a statement is finalized, or after its connection is closed, every
-procedure except `finalize-statement!` refuses the statement, and raises a
-condition for which `sqlite-closed?` is true. A second
+After a statement is finalized, or after its connection is closed, you
+cannot use the statement. Every procedure that takes a statement, except
+`finalize-statement!` and `statement?`, raises a condition for which
+`sqlite-closed?` is true. A second
 `finalize-statement!` does nothing. A statement that is used from a thread
 that does not own its connection raises a wrong-thread condition.
 
@@ -1057,8 +1063,8 @@ finalize-statement! : Statement -> Void
 
 Finalizes the statement, in any state, and frees it. A second finalize
 does nothing. When the finalize itself fails, `finalize-statement!` raises
-a condition for which `sqlite-error?` is true. One example is an
-`insert ... returning` that was stepped one time, whose commit is lost.
+a condition for which `sqlite-error?` is true. For example, an
+`insert ... returning` was stepped one time, and its commit is lost.
 The statement is still finalized.
 
 ### `call-with-statement`
@@ -1071,10 +1077,10 @@ Prepares the SQL in the same way as `prepare-statement`. The procedure is
 the last argument. `call-with-statement` calls the procedure with the
 statement, and returns the values that the procedure returns.
 
-The statement is finalized when the procedure returns, when it raises a
-condition, and when control leaves it through a continuation. A condition
-that the procedure raises reaches the caller unchanged. After a normal
-return, the finalize can still raise its own failure, for example a commit
+The statement is finalized when the procedure returns, when it raises, and
+when control leaves it through a continuation. Whatever the
+procedure raises reaches the caller unchanged. After a normal return, the
+finalize can still raise its own failure, for example a commit
 that was lost. In that case, `call-with-statement` returns no values.
 
 ```scheme run
@@ -1170,10 +1176,11 @@ column-count : Statement -> Natural
 ```
 
 Returns the number of columns in the statement's rows. The number is 0 for
-a statement that returns no rows, such as a `create table`. The number is
+a statement whose result has no columns, such as a `create table`. The number is
 read again at each call. After an `alter table`, on any connection
-including this one, a held `select *` still returns the old number until
-its next `step!`. After that step, it returns the new number.
+including this one, a `select *` that was prepared before the change still
+returns the old number until its next `step!`. After that step, it returns
+the new number.
 
 ## Values
 
@@ -1202,7 +1209,7 @@ outside 1 to `parameter-count`, a name that the SQL does not contain, and
 a name that contains U+0000.
 
 An empty string is bound as TEXT, and an empty bytevector as BLOB, never
-as NULL. A string that contains U+0000 is bound whole, but SQLite does not
+as NULL. All of a string that contains U+0000 is bound, but SQLite does not
 define the behaviour of SQL on such a string.
 
 Each procedure needs the statement in a certain state:
@@ -1314,7 +1321,7 @@ and 0. A `-0.0` that is stored in a REAL column reads back as `0.0`.
 TEXT that is not well-formed UTF-8 raises a condition for which
 `sqlite-invalid-text?` is true. Use `column-bytevector` to read the bytes
 of such text. A UTF-16 database converts its text to UTF-8 first, so this
-check protects UTF-8 databases.
+check matters only for UTF-8 databases.
 
 The column number is checked against the column count at each read. So a
 column that another connection dropped is refused after the next `step!`.
@@ -1352,8 +1359,9 @@ TEXT column, the result is the UTF-8 bytes, not decoded. So
 `column-bytevector` can read text that `column-value` refuses. For NULL,
 the result is `sql-null`. A value that is stored as INTEGER or REAL is an
 assertion violation, whatever the declared type of its column: read such a
-value with `column-value`. The column number is checked, and a lack of
-memory is handled, in the same way as by `column-value`.
+value with `column-value`. `column-bytevector` checks the column number in the
+same way as `column-value`. It also does the same as `column-value` when
+SQLite runs out of memory.
 
 ```scheme run
 (call-with-database ":memory:"
@@ -1379,8 +1387,8 @@ Returns the name of a column, as SQLite reports it. Columns are numbered
 from 0. The name is also decoded strictly: a name that is not well-formed
 UTF-8 raises a condition for which `sqlite-invalid-text?` is true. If
 SQLite runs out of memory, `column-name` raises a condition for which
-`sqlite-error?` is true, with the code `nomem`, and the statement's state
-does not change.
+`sqlite-error?` is true, with the code `nomem`. The statement's state does
+not change.
 
 ```scheme run
 (call-with-database ":memory:"
@@ -1418,8 +1426,9 @@ the conditions, `sql-null` and `sql-null?`. If no library can be loaded,
 the load raises a condition for which `sqlite-library-unavailable?` is
 true.
 
-If your program uses one of those procedures directly, the load runs when
-the program starts. If a form that is evaluated later uses one, the load
+If the code of your program contains the name of one of those procedures,
+the load runs when the program starts, even if the procedure is never
+called. If the name is only in a form that is evaluated later, the load
 runs when that form is evaluated. In both cases, the load runs before any
 `guard` in the program or the form is active. So a `guard` around a direct
 call cannot catch the condition, and the program stops. To catch it, make
@@ -1440,8 +1449,8 @@ and loads it:
   cannot be used, it tries no other file. On a Mac, the loader can still
   choose a different file (see below). Any value that is not an absolute
   path, including `""`, is refused as `invalid-override`.
-- **Otherwise, the first file that exists** in a short list, which depends
-  on the system:
+- **Otherwise, the first file that is found** in a short list, which
+  depends on the system:
   - Linux, when the program uses Guix's C library: `lib/libsqlite3.so.0`
     in `$GUIX_ENVIRONMENT`, `$GUIX_PROFILE`, `~/.guix-home/profile`,
     `~/.guix-profile`, then `/run/current-system/profile`;
@@ -1450,7 +1459,7 @@ and loads it:
     `/usr/lib`;
   - a Mac: Apple's `/usr/lib/libsqlite3.dylib`.
 
-  When no file of the list exists, the refusal is `not-found`, and it
+  When no file of the list is found, the refusal is `not-found`, and it
   lists every path that was checked.
 
 chez-sqlite3 then checks the file. If a check fails, the file is refused,
@@ -1536,7 +1545,8 @@ sqlite-compile-option? : String -> Boolean
 ```
 
 Returns whether the library was compiled with the option. You can write
-the name with or without its `SQLITE_` prefix, and in any case. A name
+the name with or without its `SQLITE_` prefix, in upper case or lower
+case. A name
 that is not a string, or a name that contains U+0000, is an assertion
 violation.
 
@@ -1574,7 +1584,7 @@ catch all of them, or the predicate of one kind to catch that kind:
 
 | Predicate | Raised when |
 |---|---|
-| `sqlite-library-unavailable?` | SQLite could not be loaded: a bad override, not found, failed to load, too old, not threadsafe, or missing a function. |
+| `sqlite-library-unavailable?` | SQLite could not be loaded: a bad override, not found, failed to load, too old, not thread-safe, or missing a function. |
 | `sqlite-error?` | SQLite returned an error code. |
 | `sqlite-busy?`, `sqlite-constraint?`, `sqlite-read-only?`, `sqlite-interrupt?` | A more specific kind of `sqlite-error?`: see below. |
 | `sqlite-wrong-thread?` | A connection, or a statement of a connection, is used by a thread that did not open the connection. |
@@ -1585,9 +1595,13 @@ catch all of them, or the predicate of one kind to catch that kind:
 | `sqlite-extensions-unavailable?` | An open asked for extension loading, on a library that was built without it. |
 
 A mistake of the caller is not one of these conditions. It is an assertion
-violation, the usual `&assertion` condition of Scheme. Examples are a name
-that is not a string, a bad option or setting, a value that is not a
-connection, and an accessor that is given the wrong kind of condition.
+violation, the usual `&assertion` condition of Scheme. Examples are:
+
+- a name that is not a string;
+- a bad option or setting;
+- a value that is not a connection;
+- an accessor that is given the wrong kind of condition.
+
 Test for an assertion violation with `assertion-violation?`.
 
 Each accessor takes a condition for which its predicate is true, and
@@ -1680,8 +1694,8 @@ sqlite-library-unavailable? : Any -> Boolean
 ```
 
 Returns whether the value is the condition that is raised when SQLite
-cannot be loaded. This predicate does not load SQLite, so a program that
-uses it does not start a load. Use it in a `guard` around an `eval` of the
+cannot be loaded. This predicate does not load SQLite, so using it does not
+start a load. Use it in a `guard` around an `eval` of the
 call that loads, as [The library](#the-library) shows.
 
 ### `sqlite-library-unavailable-reason`
@@ -1708,7 +1722,8 @@ chosen.
 sqlite-library-unavailable-source : SqliteLibraryUnavailable -> (U Symbol #f)
 ```
 
-Returns the source of that path, or `#f` when there is no path.
+Returns the source of the refused path, like `sqlite-library-source`. The
+result is `override` for `invalid-override`, and `#f` for `not-found`.
 
 ### `sqlite-library-unavailable-detail`
 
@@ -1720,10 +1735,10 @@ Returns more information about the reason. The result depends on the
 reason:
 
 - `invalid-override`: the bad value of `CHEZ_SQLITE3_LIBRARY`.
-- `load-failed`: the loader's message. When the file loaded but SQLite
-  then failed, the result is instead the name of the function that
-  returned NULL, or the code that `sqlite3_initialize` returned instead of
-  OK.
+- `load-failed`: usually the loader's message. If the file loaded but
+  SQLite then failed, the result is one of two things: the name of the
+  function that returned NULL, or the code that `sqlite3_initialize`
+  returned instead of OK.
 - `below-floor`: the version that was found.
 - `not-threadsafe`: `0`, the value that `sqlite3_threadsafe` returned.
 - `missing-api`: the name of the missing function.
@@ -1782,7 +1797,8 @@ sqlite-busy? : Any -> Boolean
 
 Returns whether the value is a condition for which `sqlite-error?` is
 true, with the primary code `busy` or `locked`. These codes mean that
-something else holds a lock that the connection needs. The
+something blocks the work of the connection: another connection, or a
+statement of the same connection. The
 `sqlite-error-extended-code` identifies the case, and each case has its
 own fix:
 
@@ -1809,12 +1825,11 @@ The four cases with the extended code `busy`:
   `reset!` on that statement, or finalize it, and then commit. A `select`
   that is at a row does not stop a `commit`.
 
-Four of these failures leave the transaction open: the two `commit`
-failures, a write that fails immediately, and a write that fails as
-`busy-snapshot`. Roll the transaction back, or let `with-transaction` roll
+These failures leave the transaction open: the two `commit` failures, a
+write that fails immediately, and a write that fails as `busy-snapshot`. Roll the transaction back, or let `with-transaction` roll
 it back. `in-transaction?` returns whether a transaction is open.
 
-Keep `busy-timeout` as short as the program can accept.
+Do not set `busy-timeout` to a longer time than your program can wait.
 `interrupt-database!` does not stop a busy wait. A busy wait ends early
 only when the other connection releases its lock.
 
