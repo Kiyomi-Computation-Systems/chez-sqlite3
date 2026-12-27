@@ -1,7 +1,7 @@
 (import (rnrs) (chez-sqlite3))
 
 ;; show : String Any -> Void
-;; Prints the label, then the value as write writes it.
+;; Prints the label, then the value in the form that write prints.
 (define (show label value)
   (display label)
   (display ": ")
@@ -27,8 +27,8 @@
 (finalize-statement! insert)
 (show "rows" (query-row db "select count(*) from squares"))
 
-;; query-fold hands each row to the procedure, one at a time, with no list
-;; of them all.
+;; query-fold passes each row to the procedure, one at a time. It never
+;; builds a list of all the rows.
 (show "sum"
       (query-fold db "select square from squares"
                   (lambda (sum row) (+ sum (vector-ref row 0)))

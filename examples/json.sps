@@ -1,7 +1,7 @@
 (import (rnrs) (chez-sqlite3))
 
 ;; show : String Any -> Void
-;; Prints the label, then the value as write writes it.
+;; Prints the label, then the value in the form that write prints.
 (define (show label value)
   (display label)
   (display ": ")
@@ -10,7 +10,7 @@
 
 (define db (open-database ":memory:"))
 
-;; A JSON document is text. The CHECK refuses text that is no JSON.
+;; A JSON document is text. The CHECK refuses text that is not JSON.
 (execute! db "create table events
               (id integer primary key, doc text not null check (json_valid(doc)))")
 
@@ -27,13 +27,13 @@
         (execute! db "insert into events (doc) values (?)" "{oops")
         'inserted))
 
-;; ->> gives a field as an SQL value, -> as JSON text.
+;; ->> returns a field as an SQL value, and -> returns it as JSON text.
 (show "signups"
       (query db "select id, doc ->> '$.user', doc -> '$.tags', doc ->> '$.score'
                  from events where doc ->> '$.kind' = ? order by id"
              "signup"))
 
-;; json_each makes a row of each element of an array.
+;; json_each makes one row for each element of an array.
 (show "tags"
       (query db "select tag.value, count(*)
                  from events, json_each(events.doc, '$.tags') as tag
@@ -45,13 +45,13 @@
                                              order by id)
                      from events"))
 
-;; json_set and json_remove give a changed copy of a document.
+;; json_set and json_remove return a changed copy of a document.
 (execute! db "update events set doc = json_set(doc, '$.seen', json('true')) where id = ?" 2)
 (show "set" (query-row db "select doc from events where id = ?" 2))
 (show "removed" (query-row db "select json_remove(doc, '$.tags') from events where id = ?" 2))
 
-;; jsonb gives the same document in SQLite's binary JSON, a BLOB, which
-;; json turns back into text.
+;; jsonb returns the same document in SQLite's binary JSON format, a BLOB.
+;; json converts the BLOB back into text.
 (show "jsonb"
       (query-row db "select typeof(jsonb(doc)), json(jsonb(doc)) = json(doc)
                      from events where id = ?"
