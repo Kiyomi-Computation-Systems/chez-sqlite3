@@ -188,6 +188,10 @@ newest first.
     memory jobs, `memory-1` at 42 and 44 of its 60 minutes on the last two (Q9).
   - **The records' 36 promises to the reference:** 32 kept, 3 partly and 1 superseded, its
     replacement kept. The three gaps are the docs slice's (the note, §9).
+- **The docs are written for readers whose first language is not English,** the maintainer's
+  ask of 2026-12-27. Their picks: README.org and `docs/` alone; standard terms in place of the
+  house verbs; the rules in CONTRIBUTING.md's "Writing the docs", with no check; two PRs.
+  PR #71 has the rules, README.org and the four short pages, and PR #72 `docs/reference.md`.
 - **The maintainer's hand runs on the Mac** (macOS 26.7.1, 2026-11-14):
   - **On slice 4's tree:**
     - The first runs failed six `check-chez.sh` rows that assumed `…/bin/scheme`.
@@ -351,6 +355,41 @@ newest first.
     (ADR-0005, amended).
 
 ## Close-outs
+
+### 2026-12-27 — the docs in plain English (PRs #71 and #72)
+
+- **Asked** by the maintainer: "A lot of users for this library are not native english
+  speakers. I want to do a sweep of the docs and README to ensure we're using language that's
+  clear and suitable for them". Their picks, through a picker: "README + docs/", "Standard
+  terms", "Rules in CONTRIBUTING only", "Two PRs"; then "plan approved", and "start B".
+- **Measured first,** over README.org and `docs/`: about 50 uses of "gives" or "answers" for
+  "returns", about 50 of "a condition that X? holds", 22 bare possessives, about 25 idioms,
+  and 57 of 846 sentences over 35 words.
+- **PR #71,** on `docs/plain-english-a` from `446ae86`: CONTRIBUTING.md's "Writing the docs",
+  seven rules, and AGENTS.md's pointer to it; README.org, the quick start, Finding SQLite,
+  What varies by library and Examples, rewritten to them; the comments of `examples/*.sps`,
+  with their twins. Three headings of Finding SQLite are renamed, and the links to "When a
+  library is refused" follow, CHANGELOG.md's 0.1.0 entry among them.
+- **PR #72,** on `docs/plain-english-b`, stacked on #71: `docs/reference.md`. Its headings
+  are unchanged. Its 116 signature and code blocks were put back by script from numbered
+  placeholders and compared with `main`'s; the block of type names alone was retyped.
+- **Checks that held wording back:** `check-floors` lets README.org's Requirements hold no
+  list item of its own; `test-docs` reads the override's source from the span before
+  " for `CHEZ_SQLITE3_LIBRARY`"; `test-manifest` counts "git clone" in prose as a clone line.
+- **Reviewed,** each read-only on Opus, old against new by sentence, facts checked in `src/`:
+  - #71: 15 findings, all fixed. Four had changed a fact: `load-failed` as a loader's failure
+    alone; one 3.54.1 build of two with FTS5; a `?` "replaced by" its value; and SQL's
+    `load_extension()` "always" refused. CHANGELOG.md's link to a renamed anchor is read by
+    no test.
+  - #72, in two halves: 17 changed or sharpened claims, all fixed. Among them: `column-count`
+    0 for "no rows"; `sqlite-busy?` as another's lock alone, and "Four of these failures"
+    for a list the page never called whole; `sqlite-library-unavailable-source` `#f` with no
+    path; `enable-load-extension` "off" by default; "every other procedure" refusing a
+    closed connection; "the transaction" rolled back where one level is.
+- **Size:** the five short pages grew from 4,535 words to about 5,250, and the reference
+  from about 9,500 to 11,250.
+- **Passed:** `make test` 93 of 93 and `make check-site`, on each PR's head.
+- **No peer check:** one session did both PRs.
 
 ### 2026-12-27 — the docs' Akku lines (PR #70)
 
