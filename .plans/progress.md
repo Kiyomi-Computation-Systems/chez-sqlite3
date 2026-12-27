@@ -337,6 +337,8 @@ newest first.
     was on `91c5ccc`, and 0.1.2's on `fa1dc29`, each a tree its tag's.
   - **Akku's index lists 0.1.2,** since its rebuild of 2026-12-26, and the docs name it (PR
     #70). The listing routine is disabled.
+  - **The site is the last deploy's,** a tag's or `main`'s by hand: nothing says on a page
+    which, but its repository links, `blob/main/` or `blob/vX.Y.Z/`.
   - **`test-native`'s FIFO row for `sqlite3_load_extension` failed once on CI,** on PR #70's
     `current` job, as `released-by-the-watchdog`; a rerun passed. Its cause is not known, and it
     was not reproduced, so it is no trap (PR #70's close-out).
@@ -355,6 +357,21 @@ newest first.
     (ADR-0005, amended).
 
 ## Close-outs
+
+### 2026-12-27 — the site from `main`, by hand
+
+- **PRs #71 and #72 merged,** as `01244b1` and `0d09271`, each squash-merged with CI passing
+  in every job, on the maintainer's "do rituals on green". #72 was retargeted to `main` before
+  #71's branch was deleted, and took `main` in: its one conflict, this ledger, kept #72's text,
+  which only adds to `main`'s.
+- **Asked** by the maintainer: "kick off a document build", then, the deploy refused, "I don't
+  want to make a new release to publish docs". Their picks: "Build from main, no deploy", then
+  "By hand from main".
+- **Done:** the `github-pages` environment takes `main` again, beside `v*`; `pages.yml`, run
+  by hand on `0d09271`, built and deployed; the live site serves the plain-English pages, its
+  repository links naming `blob/main/` (ADR-0022, amended 2026-12-27). No file of the tree
+  changed but the records.
+- **Publishing docs from now:** `gh workflow run pages.yml --ref main`, after the merge.
 
 ### 2026-12-27 — the docs in plain English (PRs #71 and #72)
 
