@@ -367,9 +367,11 @@ Proposed record is marked *(provisional)* until that record is accepted.
   host, installs the package as a consumer would before the tag, failing unless `src/`'s
   libraries and its legal notices are all that land. The docs name Akku only once the index
   lists the package (ADR-0022, amended 2026-12-22).
-- **A `v*` tag is never moved or deleted:** the ruleset "release tags" refuses both, and Pages'
-  `github-pages` environment takes `v*` tags alone. A failed deploy is rerun at its tag; a fault
-  in a tag's tree takes a new tag. The live check, `research/m5-closing-review/live-check.sh`,
+- **A `v*` tag is never moved or deleted:** the ruleset "release tags" refuses both. Pages'
+  `github-pages` environment takes `v*` tags and `main`: a tag's push deploys the site, and so
+  does `pages.yml` started by hand on `main`, which is how docs are published between releases;
+  a push to `main` deploys nothing (ADR-0022, amended 2026-12-27). A failed deploy is rerun at
+  its ref; a fault in a tag's tree takes a new tag. The live check, `research/m5-closing-review/live-check.sh`,
   runs on the release's render, served on loopback, before its tag is pushed, and on the deployed
   site after (ADR-0022, amended in M5's closing review).
 - **A comment in `src/` or `tests/` is for a developer reading the code:** no milestone, slice,

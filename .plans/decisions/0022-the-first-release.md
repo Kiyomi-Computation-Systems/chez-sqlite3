@@ -338,3 +338,26 @@ Accepted by the maintainer on 2026-12-22 ("Accept it").
   - once akkuscm.org lists the version, an install from the index in a throwaway project.
 - **The docs name Akku only once the index lists the package,** and an install from it worked,
   in a PR of their own. README.org on GitHub shows it at once, and the site at the next tag.
+
+## Amendment, 2026-12-27: the site from `main`, by hand
+
+Asked by the maintainer on 2026-12-27, once the docs were rewritten in plain English (PRs #71
+and #72): "I don't want to make a new release to publish docs". Their pick, through a picker:
+"By hand from main". It replaces "Drop main, keep v\*", of the amendment of 2026-11-20.
+
+- **The `github-pages` environment takes `main` and `v*`.** Its branch rule `main` is back,
+  beside the tag rule `v*`. Read back: `deployment_branch_policy` custom, its policies
+  `main:branch` and `v*:tag`.
+- **`pages.yml` is unchanged,** and `check-ci`'s copy with it: a `v*` tag's push deploys, and
+  so does a run started by hand, `gh workflow run pages.yml --ref main`. A push to `main`
+  deploys nothing. "On every push to main" was offered, and not chosen.
+- **A deploy from `main` names `blob/main/`** in its links to repository files, which the
+  amendment of 2026-11-20 refused. The next tag's deploy names its tag again. So the site is
+  the last deploy's: `main`'s docs can describe what no release has.
+- **The live check's TAG is the deployed ref,** `main` after a deploy from `main`. Before a
+  tag, its run against the deployed site may meet `main`'s render, not the last release's.
+- **First used on 2026-12-27:** run 52147741923, on `0d09271`, its build and deploy passing;
+  the site's quick start, Finding SQLite and reference then served the plain-English pages.
+  The run before it, 52146432569, on the same commit under the old rule, built and was
+  refused its deploy.
+
