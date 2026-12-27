@@ -54,6 +54,15 @@ git clone --branch v0.1.2 https://github.com/Kiyomi-Computation-Systems/chez-sql
 scheme --libdirs chez-sqlite3/src --program app.sps
 #+end_src
 
+Or install it with [[https://akkuscm.org/][Akku]], from [[https://akkuscm.org/packages/chez-sqlite3/][its index]]. In your project's folder:
+
+#+begin_src sh
+akku update
+akku install chez-sqlite3
+. .akku/bin/activate
+scheme --program app.sps
+#+end_src
+
 chez-sqlite3 finds the system's SQLite; =CHEZ_SQLITE3_LIBRARY= names
 another, by its absolute path. Homebrew installs Chez as =chez=. The
 [[file:docs/quickstart.md][quick start]] says more.
@@ -78,7 +87,7 @@ The [[file:docs/quickstart.md][quick start]] shows the whole program, and how to
 
 ** Documentation
 
-- [[file:docs/quickstart.md][Quick start]]: from a clone to a first query.
+- [[file:docs/quickstart.md][Quick start]]: from a clone, or Akku, to a first query.
 - [[file:docs/examples.md][Examples]]: five programs for everyday work, JSON among them.
 - [[file:docs/finding-sqlite.md][Finding SQLite]]: which library is loaded, and how to name another.
 - [[file:docs/libraries.md][What varies by library]]: what differs between the SQLites the suites ran on.
