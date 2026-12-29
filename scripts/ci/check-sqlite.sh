@@ -94,13 +94,13 @@ here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 # current_version: the current SQLite, built with --current and --no-load: a
 # recent release of sqlite.org's, pinned. It is no floor, so it is not in
 # packaging/floors.sexp.
-current_version=3.54.1
+current_version=3.55.0
 
 # The source ids sqlite.org's release logs publish, by role
 # (https://sqlite.org/releaselog/X_Y_Z.html): --no-load's is the current
 # release's.
 floor_source_id='2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257cc467a'
-current_source_id='2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76'
+current_source_id='2026-12-07 14:18:39 c63252be05c68d554991a6c822b67595ea358916c16f2c27d1c611000e56a985'
 
 # The compile options each role's library lists, in SQLite's order, as
 # build-sqlite.sh builds it, with $compiler where SQLite lists the compiler:
@@ -178,7 +178,7 @@ MAX_EXPR_DEPTH=1000
 MAX_FUNCTION_ARG=1000
 MAX_LENGTH=1000000000
 MAX_LIKE_PATTERN_LENGTH=50000
-MAX_MMAP_SIZE=0x7fff0000
+MAX_MMAP_SIZE=0x1000000000
 MAX_PAGE_COUNT=0xfffffffe
 MAX_PAGE_SIZE=65536
 MAX_SCHEMA=10000000
@@ -222,7 +222,7 @@ MAX_EXPR_DEPTH=1000
 MAX_FUNCTION_ARG=1000
 MAX_LENGTH=1000000000
 MAX_LIKE_PATTERN_LENGTH=50000
-MAX_MMAP_SIZE=0x7fff0000
+MAX_MMAP_SIZE=0x1000000000
 MAX_PAGE_COUNT=0xfffffffe
 MAX_PAGE_SIZE=65536
 MAX_SCHEMA=10000000

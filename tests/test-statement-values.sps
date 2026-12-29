@@ -58,7 +58,7 @@
         (only (chez-sqlite3) chez-sqlite3-error? sqlite-error? sqlite-error-code
               sqlite-error-extended-code sqlite-error-message sqlite-error-sql sqlite-error-offset
               sqlite-wrong-thread? sqlite-wrong-thread-owner sqlite-wrong-thread-caller
-              sqlite-closed?))
+              sqlite-closed? sqlite-version-number))
 
 ;; SRFI-64 sets no exit status. This suite's last line turns the runner's
 ;; counts into one.
@@ -448,8 +448,17 @@
          (d (read-back typed-sql (lambda (st) (bind! st 1 2.5)))))
     (list a b c d)))
 
-(test-equal "-0.0 bound into a column declared REAL reads back 0.0, REAL, its sign lost, as SQLite stores it (measured)"
-  (list #f #f (list 0.0 "real") 'row)
+;; minus-zero-stored : Any
+;; What a -0.0 stored in a REAL column reads back as on the library loaded.
+;; Below 3.55.0 SQLite stores it as an integer and the sign is lost; from
+;; 3.55.0 it keeps the sign (measured on 3.45.1, 3.53.1 and 3.55.0). Each
+;; library has one answer, so the row expects that one.
+(define minus-zero-stored
+  (guard (e (#t (list 'raised e)))
+    (if (>= (sqlite-version-number) 3055000) -0.0 0.0)))
+
+(test-equal "-0.0 bound into a column declared REAL reads back REAL: 0.0, its sign lost, on a SQLite below 3.55.0, and -0.0 from 3.55.0 (measured)"
+  (list #f #f (list minus-zero-stored "real") 'row)
   (with-memory-db
    (lambda (db)
      (let* ((a (exec! db "create table r (x real)"))

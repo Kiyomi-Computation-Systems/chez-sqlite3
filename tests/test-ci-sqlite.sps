@@ -222,10 +222,10 @@
 (define floor-source-id
   "2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257cc467a")
 
-(define current-version "3.54.1")
-(define current-number 3054001)
+(define current-version "3.55.0")
+(define current-number 3055000)
 (define current-source-id
-  "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76")
+  "2026-12-07 14:18:39 c63252be05c68d554991a6c822b67595ea358916c16f2c27d1c611000e56a985")
 
 (define floor-options
   (with-compiler
@@ -295,7 +295,7 @@
      "MAX_FUNCTION_ARG=1000"
      "MAX_LENGTH=1000000000"
      "MAX_LIKE_PATTERN_LENGTH=50000"
-     "MAX_MMAP_SIZE=0x7fff0000"
+     "MAX_MMAP_SIZE=0x1000000000"
      "MAX_PAGE_COUNT=0xfffffffe"
      "MAX_PAGE_SIZE=65536"
      "MAX_SCHEMA=10000000"
@@ -341,7 +341,7 @@
      "MAX_FUNCTION_ARG=1000"
      "MAX_LENGTH=1000000000"
      "MAX_LIKE_PATTERN_LENGTH=50000"
-     "MAX_MMAP_SIZE=0x7fff0000"
+     "MAX_MMAP_SIZE=0x1000000000"
      "MAX_PAGE_COUNT=0xfffffffe"
      "MAX_PAGE_SIZE=65536"
      "MAX_SCHEMA=10000000"
@@ -957,11 +957,11 @@
   (lambda (root prefix)
     (library-refused prefix floor-identity current-role current-identity)))
 
-;; The floor's list differs from the current one in three places,
-;; ENABLE_FTS5, MAX_FUNCTION_ARG and MAX_SCHEMA, with six unchanged lines
-;; between the first two and five between the last two. No gap is more than
-;; twice diff -u's three lines of context, so diff -u shows all three in one
-;; hunk.
+;; The floor's list differs from the current one in four places,
+;; ENABLE_FTS5, MAX_FUNCTION_ARG, MAX_MMAP_SIZE and MAX_SCHEMA, with six
+;; unchanged lines between the first two and two after each of the next two.
+;; No gap is more than twice diff -u's three lines of context, so diff -u
+;; shows all four in one hunk.
 (options-row "--current: the pinned release's identity with the floor's 37 options is refused"
   current-spec
   (lambda ()
@@ -978,7 +978,8 @@
                   (#\+ . "MAX_FUNCTION_ARG=127")
                   (#\space . "MAX_LENGTH=1000000000")
                   (#\space . "MAX_LIKE_PATTERN_LENGTH=50000")
-                  (#\space . "MAX_MMAP_SIZE=0x7fff0000")
+                  (#\- . "MAX_MMAP_SIZE=0x1000000000")
+                  (#\+ . "MAX_MMAP_SIZE=0x7fff0000")
                   (#\space . "MAX_PAGE_COUNT=0xfffffffe")
                   (#\space . "MAX_PAGE_SIZE=65536")
                   (#\- . "MAX_SCHEMA=10000000")))))
@@ -1109,8 +1110,8 @@
 ;; implementations, and of its sqlite3.c, as the release log publishes it.
 (define floor-archive "a54395aa2cf76b5b973fa420715b6108afedc4d8c0209c763fd2c1b517f8ad9f")
 (define floor-source "0474604df9e1b69a5544295dd046aad954749279780d557da80f44b958100295")
-(define current-archive "b6ced585c750916b1052667239a12c25a7ff34e7f06e1e6e01ecb0427657d9c4")
-(define current-source "e2b869d3003b33c942b7dd7063604fbc53553e1b66609570df39b9b7b558ee81")
+(define current-archive "21ba795069fe2197759d1622c281c299e1953c6640c327bc5604e2b0a8367a27")
+(define current-source "0ec0baba5c3f7d2a1b50193495f90d4336bf218d7d10ee29af0c7dedf16d3156")
 
 ;; A digest no pin has.
 (define other-digest (make-string 64 #\5))
@@ -1270,7 +1271,7 @@
 (define build-current-spec
   (append (list (cons 'floors #f)
                 (cons 'args (lambda (root prefix) (list prefix "--current")))
-                (cons 'digests (list (cons "sqlite-autoconf-3540100.tar.gz" current-archive)
+                (cons 'digests (list (cons "sqlite-autoconf-3550000.tar.gz" current-archive)
                                      (cons "sqlite3.c" current-source))))
           build-floor-spec))
 
@@ -1485,25 +1486,25 @@
   (spec-with (without-served build-floor-spec) 'floors (floors-text "8.12.3"))
   (lambda (root prefix) (unreached floor-unreached "2024" "8120300")))
 
-(build-row "--current reaches the pinned release, 3540100 from 2026, with the real floors file"
+(build-row "--current reaches the pinned release, 3550000 from 2026, with the real floors file"
   (spec-with (without-served build-current-spec) 'floors (text-or-empty "packaging/floors.sexp"))
-  (lambda (root prefix) (unreached current-unreached "2026" "3540100")))
+  (lambda (root prefix) (unreached current-unreached "2026" "3550000")))
 
 (build-row "--current reaches the pinned release with no floors file"
   (spec-with (without-served build-current-spec) 'floors #f)
-  (lambda (root prefix) (unreached current-unreached "2026" "3540100")))
+  (lambda (root prefix) (unreached current-unreached "2026" "3550000")))
 
 (build-row "--current reaches the pinned release with a floor of 8.1.2"
   (spec-with (without-served build-current-spec) 'floors (floors-text "8.1.2"))
-  (lambda (root prefix) (unreached current-unreached "2026" "3540100")))
+  (lambda (root prefix) (unreached current-unreached "2026" "3550000")))
 
-(build-row "--no-load reaches the pinned current release, 3540100 from 2026, with no floors file: its pins are the current release's"
+(build-row "--no-load reaches the pinned current release, 3550000 from 2026, with no floors file: its pins are the current release's"
   (without-served build-no-load-spec)
-  (lambda (root prefix) (unreached current-unreached "2026" "3540100")))
+  (lambda (root prefix) (unreached current-unreached "2026" "3550000")))
 
 (build-row "--no-load reaches the pinned current release with a floor of 8.1.2"
   (spec-with (without-served build-no-load-spec) 'floors (floors-text "8.1.2"))
-  (lambda (root prefix) (unreached current-unreached "2026" "3540100")))
+  (lambda (root prefix) (unreached current-unreached "2026" "3550000")))
 
 (build-row "the env moves nothing: version, current_version, floor_year, year, number and url set, the floor's archive is still reached"
   (spec-with (without-served build-floor-spec)
@@ -1516,7 +1517,7 @@
   (spec-with (without-served build-current-spec)
              'env (lambda (root prefix)
                     (list "current_version=9.9.9" "version=9.9.9" "current_year=1999" "year=1999")))
-  (lambda (root prefix) (unreached current-unreached "2026" "3540100")))
+  (lambda (root prefix) (unreached current-unreached "2026" "3550000")))
 
 ;; --- build-sqlite.sh: before any download ---------------------------------------------------
 
@@ -1588,12 +1589,12 @@
                   1 0 'no-prefix)))
 
 (build-row "--current: the floor's archive pin is not the current one's: the current archive with the floor's digest is refused"
-  (spec-with build-current-spec 'digests (list (cons "sqlite-autoconf-3540100.tar.gz" floor-archive)
+  (spec-with build-current-spec 'digests (list (cons "sqlite-autoconf-3550000.tar.gz" floor-archive)
                                                (cons "sqlite3.c" floor-source)))
   (lambda (root prefix)
-    (build-answer 1 "" (string-append (curl-says "2026" "3540100")
-                                      (archive-refused "3540100" floor-archive "current" current-archive))
-                  (list (curl-call "2026" "3540100") (archive-digest-call "3540100"))
+    (build-answer 1 "" (string-append (curl-says "2026" "3550000")
+                                      (archive-refused "3550000" floor-archive "current" current-archive))
+                  (list (curl-call "2026" "3550000") (archive-digest-call "3550000"))
                   1 0 'no-prefix)))
 
 (build-row "an archive that matches its pin, with a sqlite3.c that does not, is refused before the compiler runs"
@@ -1607,33 +1608,33 @@
                   1 0 'no-prefix)))
 
 (build-row "--current: the current archive's pin with the floor's sqlite3.c digest is refused before the compiler runs"
-  (spec-with build-current-spec 'digests (list (cons "sqlite-autoconf-3540100.tar.gz" current-archive)
+  (spec-with build-current-spec 'digests (list (cons "sqlite-autoconf-3550000.tar.gz" current-archive)
                                                (cons "sqlite3.c" floor-source)))
   (lambda (root prefix)
-    (build-answer 1 "" (string-append (curl-says "2026" "3540100")
-                                      (source-refused "3540100" floor-source "current" current-source))
-                  (list (curl-call "2026" "3540100") (archive-digest-call "3540100")
-                        (tar-call "3540100") (source-digest-call "3540100"))
+    (build-answer 1 "" (string-append (curl-says "2026" "3550000")
+                                      (source-refused "3550000" floor-source "current" current-source))
+                  (list (curl-call "2026" "3550000") (archive-digest-call "3550000")
+                        (tar-call "3550000") (source-digest-call "3550000"))
                   1 0 'no-prefix)))
 
 ;; --no-load checks by the current release's pins, and names them so.
 (build-row "--no-load: the current archive with the floor's digest is refused, naming current_archive"
-  (spec-with build-no-load-spec 'digests (list (cons "sqlite-autoconf-3540100.tar.gz" floor-archive)
+  (spec-with build-no-load-spec 'digests (list (cons "sqlite-autoconf-3550000.tar.gz" floor-archive)
                                                (cons "sqlite3.c" current-source)))
   (lambda (root prefix)
-    (build-answer 1 "" (string-append (curl-says "2026" "3540100")
-                                      (archive-refused "3540100" floor-archive "current" current-archive))
-                  (list (curl-call "2026" "3540100") (archive-digest-call "3540100"))
+    (build-answer 1 "" (string-append (curl-says "2026" "3550000")
+                                      (archive-refused "3550000" floor-archive "current" current-archive))
+                  (list (curl-call "2026" "3550000") (archive-digest-call "3550000"))
                   1 0 'no-prefix)))
 
 (build-row "--no-load: the current archive's pin with the floor's sqlite3.c digest is refused, naming current_source, before the compiler runs"
-  (spec-with build-no-load-spec 'digests (list (cons "sqlite-autoconf-3540100.tar.gz" current-archive)
+  (spec-with build-no-load-spec 'digests (list (cons "sqlite-autoconf-3550000.tar.gz" current-archive)
                                                (cons "sqlite3.c" floor-source)))
   (lambda (root prefix)
-    (build-answer 1 "" (string-append (curl-says "2026" "3540100")
-                                      (source-refused "3540100" floor-source "current" current-source))
-                  (list (curl-call "2026" "3540100") (archive-digest-call "3540100")
-                        (tar-call "3540100") (source-digest-call "3540100"))
+    (build-answer 1 "" (string-append (curl-says "2026" "3550000")
+                                      (source-refused "3550000" floor-source "current" current-source))
+                  (list (curl-call "2026" "3550000") (archive-digest-call "3550000")
+                        (tar-call "3550000") (source-digest-call "3550000"))
                   1 0 'no-prefix)))
 
 ;; --- build-sqlite.sh: the build, and the check at its end -------------------------------------
@@ -1656,18 +1657,18 @@
 (build-row "--current, both digests right, in a tree with no floors file: the pinned release built the same way, then checked with --current"
   build-current-spec
   (lambda (root prefix)
-    (build-answer 1 "" (string-append (curl-says "2026" "3540100") (no-library prefix))
-                  (built-calls "2026" "3540100" (cc-call "cc" prefix "3540100" current-flags))
+    (build-answer 1 "" (string-append (curl-says "2026" "3550000") (no-library prefix))
+                  (built-calls "2026" "3550000" (cc-call "cc" prefix "3550000" current-flags))
                   1 0
-                  (list 'none (shim-file "3540100" "sqlite3.h") (shim-file "3540100" "sqlite3ext.h")))))
+                  (list 'none (shim-file "3550000" "sqlite3.h") (shim-file "3550000" "sqlite3ext.h")))))
 
 (build-row "--no-load, both digests right, in a tree with no floors file: the pinned release compiled with FTS5 and without extension loading, then checked"
   build-no-load-spec
   (lambda (root prefix)
-    (build-answer 1 "" (string-append (curl-says "2026" "3540100") (no-library prefix))
-                  (built-calls "2026" "3540100" (cc-call "cc" prefix "3540100" no-load-flags))
+    (build-answer 1 "" (string-append (curl-says "2026" "3550000") (no-library prefix))
+                  (built-calls "2026" "3550000" (cc-call "cc" prefix "3550000" no-load-flags))
                   1 0
-                  (list 'none (shim-file "3540100" "sqlite3.h") (shim-file "3540100" "sqlite3ext.h")))))
+                  (list 'none (shim-file "3550000" "sqlite3.h") (shim-file "3550000" "sqlite3ext.h")))))
 
 (define (no-header-found)
   "check-sqlite.sh: cc lists no sqlite3.h among the files #include <sqlite3.h> reads\n")
@@ -1750,13 +1751,13 @@
   floor-lib floor-header floor-options floor-flags)
 
 (success-row "--current, both digests right and a library that is the pinned release's: built, checked with --current, and the last line printed, exit 0"
-  build-current-spec "2026" "3540100" current-version current-number current-source-id current-role
+  build-current-spec "2026" "3550000" current-version current-number current-source-id current-role
   current-lib current-header current-options current-flags)
 
 ;; Its check is check-sqlite.sh --no-load: a check of any other role refuses
 ;; the 40 options.
 (success-row "--no-load, both digests right and a library that is the no-load build's: built, checked with --no-load, and the last line printed, exit 0"
-  build-no-load-spec "2026" "3540100" current-version current-number current-source-id no-load-role
+  build-no-load-spec "2026" "3550000" current-version current-number current-source-id no-load-role
   no-load-lib current-header no-load-options no-load-flags)
 
 ;; --- both scripts: the execute bit ------------------------------------------------------------

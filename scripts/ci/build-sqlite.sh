@@ -100,15 +100,15 @@ here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 # current_version: the current SQLite, built with --current and --no-load: a
 # recent release of sqlite.org's, pinned. It is no floor, so it is not in
 # packaging/floors.sexp.
-current_version=3.54.1
+current_version=3.55.0
 
 # The pins of each build, by role: --no-load's are the current release's.
 floor_year=2024
 floor_archive=a54395aa2cf76b5b973fa420715b6108afedc4d8c0209c763fd2c1b517f8ad9f
 floor_source=0474604df9e1b69a5544295dd046aad954749279780d557da80f44b958100295
 current_year=2026
-current_archive=b6ced585c750916b1052667239a12c25a7ff34e7f06e1e6e01ecb0427657d9c4
-current_source=e2b869d3003b33c942b7dd7063604fbc53553e1b66609570df39b9b7b558ee81
+current_archive=21ba795069fe2197759d1622c281c299e1953c6640c327bc5604e2b0a8367a27
+current_source=0ec0baba5c3f7d2a1b50193495f90d4336bf218d7d10ee29af0c7dedf16d3156
 
 # pins: the role whose pins this build checks, and names when one fails.
 if [ "$role" = floor ]; then

@@ -6,6 +6,14 @@ All notable changes to chez-sqlite3 are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The newest SQLite tested is 3.55.0,** where it was 3.54.1. The
+  library's code is unchanged.
+- **Docs:** from SQLite 3.55.0, a `-0.0` stored in a REAL column reads
+  back as `-0.0`. Below 3.55.0 it reads back as `0.0`, and the reference
+  said so for every version.
+
 ## [0.1.2] - 2026-12-22
 
 Packaging for Akku, and files for contributors. The library is unchanged

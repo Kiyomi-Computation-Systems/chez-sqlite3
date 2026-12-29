@@ -358,6 +358,35 @@ newest first.
 
 ## Close-outs
 
+### 2026-12-29 — SQLite 3.55.0 on the `current` lane, and the update checklist
+
+- **Asked** by the maintainer: "what's our upgrade path for sqlite3 when it releases new
+  versions?", then "should we make a simple guide / checklist for handling sqlite3 updates?".
+  Their picks: "CONTRIBUTING.md"; "One PR, bump + checklist"; "No, check by hand"; and, for the
+  change below, "State both, by version".
+- **The pin moved** from 3.54.1 to 3.55.0 (released 2026-12-07): `build-sqlite.sh`'s version
+  and two SHA3-256 pins, `check-sqlite.sh`'s version, source id and two option lists, and
+  `test-ci-sqlite`'s copy of each. The archive's hash was read by openssl and by Python's
+  hashlib, and equals sqlite.org's download page; `sqlite3.c`'s equals the release log's.
+- **What 3.55.0 changed, as measured:**
+  - `MAX_MMAP_SIZE` is `0x1000000000`, where it was `0x7fff0000`: the floor's option list and
+    the current one now differ in four places.
+  - `sqlite3.h` adds `SQLITE_DBCONFIG_VDBE_TRACE`, 1024: `test-settings`' table has 25 ops, and
+    `test-open-db-config` refuses `vdbe-trace` with the others.
+  - A `-0.0` stored in a REAL column reads back `-0.0`, where 3.45.1 and 3.53.1 read back
+    `0.0`. The release log does not list it. `test-statement-values`' row reads the library's
+    version and expects that version's one answer; with its threshold moved to 3053000 the row
+    failed on Guix's 3.53.1. `docs/reference.md` states both. In a column declared INTEGER the
+    same value is now REAL `-0.0`, where it was INTEGER 0: no row and no page states that.
+- **`make test` passed, 93 of 93, on four libraries:** Guix's 3.53.1, 3.55.0 built with the
+  script's flags, 3.55.0 built `--no-load`, and the floor's 3.45.1. The two 3.55.0 builds were
+  compiled in the container from the unpacked archive, and each passed `check-sqlite.sh`.
+- **The checklist** is CONTRIBUTING.md's "When SQLite releases a new version", ten steps, each
+  one run for this bump; AGENTS.md points to it. Nothing tells the project of a release: the
+  checklist says to compare sqlite.org with the pin before each release of chez-sqlite3.
+- **Not moved:** the floor, the container's SQLite, and the pages' Homebrew 3.54.1, a Mac
+  run's measurement.
+
 ### 2026-12-27 — the site from `main`, by hand
 
 - **PRs #71 and #72 merged,** as `01244b1` and `0d09271`, each squash-merged with CI passing

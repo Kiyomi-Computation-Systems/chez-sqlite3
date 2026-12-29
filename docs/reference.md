@@ -1316,7 +1316,10 @@ of the column:
 - NULL is `sql-null`.
 
 A column that is declared `BOOLEAN` stores 1 and 0, so it reads back as 1
-and 0. A `-0.0` that is stored in a REAL column reads back as `0.0`.
+and 0.
+
+A `-0.0` that is stored in a REAL column reads back as `0.0` on a SQLite
+below 3.55.0. From SQLite 3.55.0, it reads back as `-0.0`.
 
 TEXT that is not well-formed UTF-8 raises a condition for which
 `sqlite-invalid-text?` is true. Use `column-bytevector` to read the bytes

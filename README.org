@@ -27,7 +27,7 @@ The tests of chez-sqlite3 run on these systems:
   - Ubuntu 24.04's SQLite;
   - SQLite built from source at the oldest version that Requirements
     lists;
-  - SQLite 3.54.1 built from source, and built a second time without
+  - SQLite 3.55.0 built from source, and built a second time without
     extension loading;
   - Guix's SQLite 3.53.1.
 - macOS 26 on arm64, with Apple's SQLite 3.51.0 and with Homebrew's
