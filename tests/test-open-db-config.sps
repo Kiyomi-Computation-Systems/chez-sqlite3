@@ -61,7 +61,7 @@
 ;;;   refusals          each of the four's values outside its domain, a name
 ;;;                     given twice, and the list's rules beside the opt-in,
 ;;;                     through both verbs, before anything is allocated; every
-;;;                     other op of 3.45.1's and 3.54.1's headers, named by
+;;;                     other op of 3.45.1's and 3.55.0's headers, named by
 ;;;                     ADR-0021's rule, unknown-setting, trusted-schema aside,
 ;;;                     ADR-0018's PRAGMA
 ;;;   with the six      all four among the six PRAGMAs on a file: each PRAGMA
@@ -1222,7 +1222,7 @@
 ;; busy-timeout first, then the rest in the list's order, PRAGMAs and the four
 ;; alike. Two PRAGMAs set flags that sqlite3_db_config reads too: foreign_keys
 ;; SQLITE_DBCONFIG_ENABLE_FKEY's, 1002, and trusted_schema
-;; SQLITE_DBCONFIG_TRUSTED_SCHEMA's, 1017, as the ops of 3.45.1's and 3.54.1's
+;; SQLITE_DBCONFIG_TRUSTED_SCHEMA's, 1017, as the ops of 3.45.1's and 3.55.0's
 ;; headers are listed in tests/test-settings.sps.
 ;; So a stand-in for the binding, at each set, reads both by a -1 read
 ;; through native's binding on the handle it is given, notes them, and
@@ -1504,7 +1504,7 @@
 
 ;; other-ops : (Listof Symbol)
 ;; Every SQLITE_DBCONFIG_ op of the floor's sqlite3.h, 3.45.1's, and of the
-;; current lane's, 3.54.1's, but the four, each named by ADR-0021's rule,
+;; current lane's, 3.55.0's, but the four, each named by ADR-0021's rule,
 ;; SQLITE_DBCONFIG_ dropped, lower-cased, _ turned to -: as tests/test-
 ;; settings.sps lists them, with the headers' sha256s. trusted-schema is
 ;; ADR-0018's PRAGMA, the one way in to that flag.
@@ -1512,9 +1512,9 @@
   '(maindbname lookaside enable-fkey enable-trigger enable-fts3-tokenizer no-ckpt-on-close
     enable-qpsg trigger-eqp reset-database writable-schema legacy-alter-table enable-view
     legacy-file-format trusted-schema stmt-scanstatus reverse-scanorder enable-attach-create
-    enable-attach-write enable-comments fp-digits))
+    enable-attach-write enable-comments fp-digits vdbe-trace))
 
-(test-equal "every other op of 3.45.1's and 3.54.1's headers, named by ADR-0021's rule, is refused by open-database on :memory: as an unknown setting, before anything is allocated; trusted-schema opens, ADR-0018's PRAGMA: #f, off its start, reads back 0"
+(test-equal "every other op of 3.45.1's and 3.55.0's headers, named by ADR-0021's rule, is refused by open-database on :memory: as an unknown setting, before anything is allocated; trusted-schema opens, ADR-0018's PRAGMA: #f, off its start, reads back 0"
   (let loop ((rest other-ops) (expected '()))
     (if (null? rest)
         (reverse expected)

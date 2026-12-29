@@ -880,11 +880,11 @@
 
 ;; Every SQLITE_DBCONFIG_ op of the floor's sqlite3.h, 3.45.1's (sha256
 ;; 41e066ccd4f89e938f136ceb48c996c54dc381b59fe566dea48864c3750b779e), and of
-;; the current lane's, 3.54.1's (sha256
-;; d6c84557261893439b341d2e6c35187ae3ea24fbfd843ad94616f72d89242b8c), each
+;; the current lane's, 3.55.0's (sha256
+;; 40f64c4288bb9ec835d5f8926bfcbb610e715af625d4041a4d82beaaa3945ed6), each
 ;; by its name under ADR-0021's rule, SQLITE_DBCONFIG_ dropped, lower-cased,
 ;; _ turned to -, and its value. SQLITE_DBCONFIG_MAX, which bounds the ops,
-;; is none. 3.45.1 has 1000 to 1019; 3.54.1 adds 1020 to 1023.
+;; is none. 3.45.1 has 1000 to 1019; 3.55.0 adds 1020 to 1024.
 (define dbconfig-ops
   '((maindbname . 1000) (lookaside . 1001) (enable-fkey . 1002) (enable-trigger . 1003)
     (enable-fts3-tokenizer . 1004) (enable-load-extension . 1005) (no-ckpt-on-close . 1006)
@@ -892,7 +892,8 @@
     (writable-schema . 1011) (legacy-alter-table . 1012) (dqs-dml . 1013) (dqs-ddl . 1014)
     (enable-view . 1015) (legacy-file-format . 1016) (trusted-schema . 1017)
     (stmt-scanstatus . 1018) (reverse-scanorder . 1019) (enable-attach-create . 1020)
-    (enable-attach-write . 1021) (enable-comments . 1022) (fp-digits . 1023)))
+    (enable-attach-write . 1021) (enable-comments . 1022) (fp-digits . 1023)
+    (vdbe-trace . 1024)))
 
 (define other-ops
   (filter (lambda (p) (not (memq (car p) db-config-names-written))) dbconfig-ops))
@@ -916,8 +917,8 @@
   '(enable-load-extension defensive dqs-dml dqs-ddl)
   db-config-setting-names)
 
-(test-equal "the ops of 3.45.1's and 3.54.1's headers: 24 names, each distinct, each value distinct, the four among them at the table's ops"
-  '(24 24 24 ((enable-load-extension . 1005) (defensive . 1010) (dqs-dml . 1013) (dqs-ddl . 1014)))
+(test-equal "the ops of 3.45.1's and 3.55.0's headers: 25 names, each distinct, each value distinct, the four among them at the table's ops"
+  '(25 25 25 ((enable-load-extension . 1005) (defensive . 1010) (dqs-dml . 1013) (dqs-ddl . 1014)))
   (list (length dbconfig-ops)
         (length (fold-left (lambda (acc p) (if (memq (car p) acc) acc (cons (car p) acc))) '()
                            dbconfig-ops))

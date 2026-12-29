@@ -77,6 +77,8 @@
   (ADR-0022, amended). `.akkuignore` lists `tests`: Akku parses every
   Scheme source before it drops a test's, and never finishes one fixture's
   cyclic `only` import (`.plans/traps.md`).
+* A new SQLite release moves the `current` lane's pin, never the floor:
+  follow CONTRIBUTING.md's "When SQLite releases a new version".
 * A comment in `src/`, `tests/`, the Makefile, `scripts/` or `packaging/` is
   for a developer reading the code: no milestone, slice, research path, date
   or "the maintainer". A bare `ADR-NNNN` may point to why. It binds every

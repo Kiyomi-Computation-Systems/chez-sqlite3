@@ -107,6 +107,57 @@ request that you couldn't.
   it runs outside the Guix container: run it when you add a directory, or
   a library outside `src/`.
 
+## When SQLite releases a new version
+
+chez-sqlite3 loads the system's SQLite when a program runs, so users need
+nothing from this project to use a new SQLite. The project moves one pin:
+the release that CI's `current` job builds from source and tests. Compare
+[sqlite.org](https://sqlite.org)'s version with `current_version` in
+`scripts/ci/build-sqlite.sh` before each release of chez-sqlite3, and
+follow these steps when sqlite.org's is newer.
+
+1. **Read the release log,** `https://sqlite.org/releaselog/X_Y_Z.html`.
+   It publishes the release's source id and the SHA3-256 of its
+   `sqlite3.c`.
+2. **Download `sqlite-autoconf-XYYZZ00.tar.gz`** from
+   `https://sqlite.org/YEAR/`, on the host. Compute its SHA3-256 with two
+   tools, such as `openssl dgst -sha3-256` and Python's `hashlib`. Both
+   must equal the hash on sqlite.org's download page.
+3. **Move the pins in `scripts/ci/build-sqlite.sh`:** `current_version`,
+   `current_year`, `current_archive` and `current_source`.
+4. **Move the pins in `scripts/ci/check-sqlite.sh`:** `current_version`
+   and `current_source_id`.
+5. **Build the release twice, in the Guix container.** The container has
+   no network, so unpack `sqlite3.c`, `sqlite3.h` and `sqlite3ext.h` under
+   `build/` and run the two compile commands of `build-sqlite.sh`, for
+   `--current` and for `--no-load`. Then run `check-sqlite.sh` on each
+   build, with `CHEZ_SQLITE3_LIBRARY` and `C_INCLUDE_PATH` naming it. When
+   a compile option changed, the check prints the difference: copy it into
+   `current_options` and `no_load_options`.
+6. **Move the copy in `tests/test-ci-sqlite.sps`:** the version, its
+   number, the source id, the two hashes, the archive's number in the
+   rows, and the two option lists. When an option changed, the row that
+   compares the floor's options with the current release's changes too.
+7. **Compare the `SQLITE_DBCONFIG_` lines of the new `sqlite3.h`** with
+   `dbconfig-ops` in `tests/test-settings.sps`. A new op goes there, and
+   in `other-ops` in `tests/test-open-db-config.sps`.
+8. **Run `make test` three times:** on the container's SQLite, on the new
+   build, and on the build without extension loading.
+9. **When a row fails on the new release alone, SQLite changed.** Measure
+   the same call on the floor's SQLite and on the container's. Do not
+   loosen the row: make it read the library's version and expect that
+   version's one result. Then correct every page of `docs/` that states
+   the old result, and add a CHANGELOG entry.
+10. **Update the release's number** in README.org's Status and in
+    `docs/libraries.md`. No check holds these, so search for the old
+    number. Run again each fact that `docs/libraries.md` states about the
+    two builds.
+
+Three things do not move with this pin: the SQLite floor in
+`packaging/floors.sexp`, the container's SQLite, which `channels.scm`
+pins, and the libraries of macOS that the pages name, which change after
+a run on a Mac.
+
 ## Code
 
 - Libraries are R6RS `.sls` files under `src/`, and each holds its own code:

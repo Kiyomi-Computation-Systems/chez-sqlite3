@@ -10,14 +10,14 @@ that was seen between the libraries that the tests ran on. On this page,
 |---|---|
 | Ubuntu 24.04's SQLite | Linux, x86_64 |
 | SQLite built from source at the floor, with the default options | Linux, x86_64 |
-| SQLite 3.54.1 built from source with FTS5: one build with extension loading, and one build without it | Linux, x86_64 |
+| SQLite 3.55.0 built from source with FTS5: one build with extension loading, and one build without it | Linux, x86_64 |
 | Guix's SQLite 3.53.1 | Linux, x86_64 |
 | Apple's SQLite 3.51.0 | macOS 26, arm64 |
 | Homebrew's SQLite 3.54.1 | macOS 26, arm64 |
 
 ## Extension loading
 
-- **Apple's library cannot load extensions,** and the 3.54.1 build without
+- **Apple's library cannot load extensions,** and the 3.55.0 build without
   extension loading cannot either. On these libraries, an open that asks
   for `(enable-load-extension . #t)` raises a condition for which
   `sqlite-extensions-unavailable?` is true, and no database is opened.
@@ -44,7 +44,7 @@ the setting when you open the database: `(defensive . #t)` or
 
 SQLite built from source with no options does not include FTS5. The floor
 build that the tests use is such a build. The libraries of Ubuntu 24.04,
-Guix, Apple and Homebrew include FTS5, and so do both 3.54.1 builds.
+Guix, Apple and Homebrew include FTS5, and so do both 3.55.0 builds.
 Without FTS5, `create virtual table ... using fts5` can be
 prepared. When that statement is stepped, it raises a condition for which
 `sqlite-error?` is true, with the code `error`. So check for FTS5 first,
@@ -61,7 +61,7 @@ So check the code in your program, not the message:
 | Library | The message for `select "no_such_column"` |
 |---|---|
 | Ubuntu 24.04's library, and the floor build | `no such column: no_such_column` |
-| The libraries of Guix, Apple and Homebrew, and the 3.54.1 builds | `no such column: "no_such_column" - should this be a string literal in single-quotes?` |
+| The libraries of Guix, Apple and Homebrew, and the 3.55.0 builds | `no such column: "no_such_column" - should this be a string literal in single-quotes?` |
 
 ## Out of memory in a transaction
 

@@ -1534,7 +1534,7 @@
         (config-round-trip enable-load-extension-op 7400))))
 
 ;; 1999 is above SQLITE_DBCONFIG_MAX in every header measured, 1019 at the
-;; floor and 1023 in 3.53.1's and 3.54.1's.
+;; floor, 1023 in 3.53.1's and 1024 in 3.55.0's.
 (test-equal "sqlite3_db_config of an op the library does not know, 1999, answers SQLITE_ERROR and leaves the cell at its sentinel, to set and to read; the close answers SQLITE_OK and every count is zero after"
   (list (list (list error-code 7501) (list error-code 7502)) ok zero-counts)
   (guard (e (#t (list 'raised (describe e))))
